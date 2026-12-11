@@ -427,11 +427,11 @@ b,strong{font-weight:700}
 @keyframes fusePop{0%{transform:scale(0) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
 .eltags{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle}.eltags .tag{display:inline-block;width:auto}
 img.asset{width:100%;height:100%;object-fit:contain;display:block}
-.assetLoad{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(#1a2460,#070a20);color:#fff;animation:alIn .25s}
-.assetLoad.out{opacity:0;transition:opacity .3s}
-.assetLoad .al-box{text-align:center}.assetLoad b{font-size:1.5em;display:block;margin:6px 0}
-.assetLoad .al-spin{font-size:42px;color:#ffcf3f;animation:alSpin 1.4s linear infinite;text-shadow:0 0 18px #fff6a0}
-.assetLoad .al-bar{width:280px;height:12px;border:2px solid #fff;border-radius:8px;margin:14px auto 0;overflow:hidden}.assetLoad .al-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf3f,#fff6a0);transition:width .2s}
+.assetLoad{position:fixed;inset:0;width:100vw;height:100dvh;min-height:100vh;margin:0;padding:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#fbf2dd 0%,#eddcb8 65%,#dfc696 100%);color:#3d2415;animation:alIn .2s}
+.assetLoad.out{opacity:0;pointer-events:none;transition:opacity .3s}
+.assetLoad .al-box{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;box-sizing:border-box}.assetLoad b{font-size:1.5em;display:block;margin:6px 0}
+.assetLoad .al-spin{font-size:52px;color:#c9722d;animation:alSpin 1.4s linear infinite}
+.assetLoad .al-bar{width:min(360px,78vw);height:14px;border:2px solid #4a2e1c;border-radius:999px;margin:14px auto 0;overflow:hidden}.assetLoad .al-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d88a2e,#ffcf3f);transition:width .2s}
 @keyframes alSpin{to{transform:rotate(360deg)}}@keyframes alIn{from{opacity:0}}
 /* 小怪強弱 */
 .montag.rank1 .mlv{background:#e8a020;color:#2a1a00}
@@ -750,8 +750,9 @@ table.t td,table.t th{border-color:rgba(74,46,28,.3)!important;color:var(--ink)}
 #login{background:radial-gradient(ellipse at 50% 40%,rgba(40,22,10,.1),rgba(40,22,10,.6))!important}
 .logo{color:var(--ink)!important;text-shadow:2px 2px 0 var(--core),3px 4px 0 rgba(74,46,28,.25)!important}
 .logo small{color:var(--acc2)!important}
-.assetLoad .al-box{background:var(--fib,none),var(--page)!important;color:var(--ink)!important;border:0!important;box-shadow:var(--cut),var(--lift)!important;border-radius:4px 7px 5px 8px!important;text-shadow:none!important}
-.assetLoad .al-bar{background:#d9c49c!important;border:0!important;box-shadow:0 0 0 1.2px rgba(74,46,28,.6)!important}.assetLoad .al-bar i{background:var(--acc)!important}
+.assetLoad{background:var(--fib,none),radial-gradient(ellipse at 50% 42%,#fbf2dd 0%,#eddcb8 65%,#dfc696 100%)!important;color:var(--ink)!important}
+.assetLoad .al-box{background:transparent!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;border-radius:0!important;text-shadow:none!important}
+.assetLoad .al-bar{background:#d9c49c!important;border:0!important;box-shadow:0 0 0 1.5px rgba(74,46,28,.55)!important}.assetLoad .al-bar i{background:var(--acc)!important}
 .assetLoad .al-spin{color:var(--acc)!important}
 .sb-cap{background:var(--fib,none),var(--page)!important;color:var(--ink)!important;text-shadow:none!important;box-shadow:var(--cut),var(--lift-s)!important;border:0!important}
 /* ---------- 教師測試台 ---------- */
