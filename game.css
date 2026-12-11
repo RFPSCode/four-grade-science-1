@@ -205,7 +205,7 @@ ruby rt{color:#ffd25a}
 #dlgName{background:linear-gradient(180deg,#ffe27a,#d99a1a);color:#2a1a00;text-shadow:none;border:2px solid #fff;box-shadow:0 0 0 2px #05060f;font-weight:700;border-radius:6px}
 #dlgBox.narr #dlgName{background:#ffe9a8}
 #dlgText{font-size:1.2em;line-height:1.8;letter-spacing:.03em}
-#dlgBtns .btn{min-height:42px;padding:6px 14px}
+#dlgBtns .btn{min-height:42px;padding:6px 14px;white-space:nowrap;flex-shrink:0}
 .dlgArrow{color:#fff;font-style:normal;opacity:0;margin-left:4px}
 #dlgBox.ready .dlgArrow{opacity:1;animation:arrow .7s steps(2) infinite}
 @keyframes arrow{50%{transform:translateY(4px)}}
@@ -475,11 +475,46 @@ img.asset{width:100%;height:100%;object-fit:contain;display:block}
 .sb-memory .sb-pane.full{left:10%;right:10%;top:6%;bottom:4%;filter:sepia(.85) contrast(.9) brightness(1.05);background:radial-gradient(circle,#e9dcc0,#8a7656 85%);border-color:#e9dcc0;display:flex;justify-content:center;gap:2%}
 .sb-memory .sb-face{position:relative;left:auto;transform:none;height:100%}
 .sb-memory .sb-pane.full::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 80px #2a1a0a}
-/* 物件特寫 */
-.sb-insert .sb-pane.insert{left:28%;right:28%;top:10%;bottom:6%;border-radius:50%;background:radial-gradient(circle,#fff6c0,#e8a040 45%,#2a1a10 80%)}
+/* 物件特寫：永遠維持正圓形置中徽章，直式手機不會拉成細長橢圓 */
+#stagePanels.sb-insert.on{display:flex;align-items:center;justify-content:center}
+.sb-insert .sb-pane.insert{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:min(72vw,48vh,340px);aspect-ratio:1/1;height:auto;border-radius:50%;background:radial-gradient(circle,#fff6c0,#e8a040 45%,#2a1a10 80%)}
 .sb-pane.insert.dark{background:radial-gradient(circle,#8a8aa0,#2a2a3a 45%,#05050a 80%)}
-.sb-obj{position:absolute;inset:18%;animation:sbFloat 2s ease-in-out infinite}.sb-obj svg{width:100%;height:100%;filter:drop-shadow(0 0 20px #fff6a0)}
-.sb-cap{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-weight:900;color:#fff;text-shadow:0 2px 4px #000}
+.sb-obj{position:absolute;inset:20% 20% 27% 20%;animation:sbFloat 2s ease-in-out infinite}.sb-obj svg,.sb-obj img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 20px #fff6a0)}
+.sb-cap{position:absolute;left:12%;right:12%;bottom:10%;padding:4px 10px;border-radius:10px;font-size:.92em;line-height:1.25;text-align:center;font-weight:900;color:#fff;text-shadow:0 2px 4px #000}
+/* 手機直式版面：修正分鏡特寫、多格漫畫分割、對峙與對話框比例 */
+@media (max-aspect-ratio: 1/1), (max-width: 700px){
+  #dlg{padding:8px;gap:8px}
+  #dlgPortrait{width:min(25vw,130px)}
+  #dlgBox{min-height:auto;padding:12px 14px 10px}
+  #dlgText{font-size:1.05em;line-height:1.55;min-height:2.8em}
+  #stagePanels{top:6px;bottom:clamp(190px,28vh,250px)}
+  .sb-face{position:absolute;inset:0;left:0;top:0;height:100%;transform:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .sb-face svg,.sb-face img,.sb-face.mon svg,.sb-face.mon img{width:auto;height:auto;max-width:92%;max-height:92%;margin-top:0;object-fit:contain}
+  .sb-close .sb-pane.full{left:5%;right:5%;top:3%;bottom:3%;transform:rotate(-.8deg)}
+  .sb-close .sb-face img,.sb-close .sb-face svg{width:min(84vw,44vh);height:auto;max-width:94%;max-height:92%}
+  .sb-split .sb-pane{left:4%;right:4%;width:auto}
+  .sb-split .n2.i0{top:2%;bottom:auto;height:47%;clip-path:polygon(0 0,100% 0,100% 90%,0 100%)}
+  .sb-split .n2.i1{top:auto;bottom:2%;right:4%;height:47%;clip-path:polygon(0 10%,100% 0,100% 100%,0 100%)}
+  .sb-split .n3.i0{top:2%;bottom:auto;height:31%;clip-path:polygon(0 0,100% 0,100% 92%,0 100%)}
+  .sb-split .n3.i1{top:34.5%;bottom:auto;left:4%;right:4%;height:31%;clip-path:polygon(0 8%,100% 0,100% 92%,0 100%)}
+  .sb-split .n3.i2{top:67%;bottom:auto;height:31%;clip-path:polygon(0 8%,100% 0,100% 100%,0 100%)}
+  .sb-split .n4{width:46%;height:47%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+  .sb-split .n4.i0{left:2%;right:auto;top:2%;bottom:auto}
+  .sb-split .n4.i1{left:auto;right:2%;top:2%;bottom:auto}
+  .sb-split .n4.i2{left:2%;right:auto;top:auto;bottom:2%}
+  .sb-split .n4.i3{left:auto;right:2%;top:auto;bottom:2%}
+  .sb-versus .sb-pane.vs{left:3%;right:3%;width:auto;height:49%}
+  .sb-versus .vs.l{top:1%;bottom:auto;clip-path:polygon(0 0,100% 0,100% 82%,0 100%)}
+  .sb-versus .vs.r{top:auto;bottom:1%;right:3%;clip-path:polygon(0 18%,100% 0,100% 100%,0 100%)}
+  .sb-bolt{left:0;right:0;top:45%;bottom:auto;width:auto;height:10%;background:linear-gradient(172deg,transparent 40%,#fff 48%,#ffe27a 52%,transparent 60%)}
+  .sb-memory .sb-pane.full{left:5%;right:5%;top:6%;bottom:4%;flex-wrap:wrap;align-items:center;align-content:center;gap:8px;padding:10px}
+  .sb-memory .sb-face{flex:0 1 46%;height:auto;max-height:46%;inset:auto}
+  .sb-memory .sb-face img,.sb-memory .sb-face svg{max-width:100%;max-height:36vh;width:auto;height:auto}
+  #stageCast{padding:0 3vw clamp(185px,26vh,235px)!important;justify-content:center!important;gap:2vw!important}
+  #stageCast svg,#stageCast img.asset{height:auto!important;max-height:min(42vh,320px)!important;max-width:45vw!important;width:auto!important}
+  #stageCast>div:only-child svg,#stageCast>div:only-child img.asset{max-width:74vw!important;max-height:min(46vh,360px)!important}
+  #stageCast .stmon svg,#stageCast .stmon img.asset{height:auto!important;max-height:min(36vh,260px)!important;max-width:44vw!important;width:auto!important}
+}
 @keyframes sbIn{from{transform:scale(1.25) rotate(2deg);opacity:0}}
 @keyframes sbSpin{to{transform:rotate(360deg) scale(1.2)}}
 @keyframes sbPop{from{transform:scale(3) rotate(-30deg);opacity:0}}
