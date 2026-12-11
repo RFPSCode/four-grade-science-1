@@ -1,0 +1,1816 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>曜光群島・教師後台管理系統</title>
+<style>
+:root{
+  --bg:#f4efe4;
+  --side:#f7f2e6;
+  --card:#ffffff;
+  --ink:#2b211c;
+  --muted:#736358;
+  --line:#e3d7c3;
+  --amber:#e59a24;
+  --amber-d:#c47b0e;
+  --blue:#2d64b8;
+  --green:#2d8a4e;
+  --red:#c94238;
+  --violet:#6b4fb8;
+  --shadow:0 4px 16px rgba(43,33,28,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.side{width:248px;flex:none;background:var(--side);border-right:2px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:2px solid var(--line)}
+.brand .sun{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#ffe27a,#e59a24);display:grid;place-items:center;font-size:20px;box-shadow:0 3px 0 #b87312;border:2px solid var(--ink)}
+.brand b{font-size:16px;display:block;line-height:1.2}
+.brand small{color:var(--muted);font-size:12px}
+.navbtn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid transparent;background:transparent;font-weight:700;color:var(--ink);transition:.15s}
+.navbtn:hover{background:#fff8eb;border-color:var(--line)}
+.navbtn.on{background:#fff;border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.side-box{margin-top:auto;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;border:1.5px solid var(--ink);background:#fff5d6}
+.pill.cloud{background:#dcebff;color:#174587;border-color:#2d64b8}
+.pill.local{background:#fff1cc;color:#7a4b00;border-color:#c47b0e}
+.pill.ok{background:#daf5e3;color:#1a6334;border-color:#2d8a4e}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--card);border-bottom:2px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+.topbar h1{margin:0;font-size:19px}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:11px;border:2px solid var(--ink);background:var(--amber);color:#fff;font-weight:800;box-shadow:0 3px 0 var(--ink);transition:.1s}
+.btn:hover{filter:brightness(1.04)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.blue{background:var(--blue)}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn.violet{background:var(--violet)}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:9px;box-shadow:0 2px 0 var(--ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+.inp,select.inp,textarea.inp{padding:7px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;outline:none;transition:.15s}
+.inp:focus,select.inp:focus,textarea.inp:focus{border-color:var(--blue)}
+textarea.inp{width:100%;min-height:110px;resize:vertical}
+
+.content{padding:20px;max-width:1280px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi small{color:var(--muted);font-weight:700;display:block}
+.kpi b{font-size:26px;display:block;margin-top:2px;color:var(--ink)}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+.card-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.card-h h2,.card-h h3{margin:0}
+.muted{color:var(--muted);font-size:13px}
+
+.tbl-wrap{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{background:#f8f3e8;text-align:left;padding:9px 10px;border-bottom:2px solid var(--line);white-space:nowrap;font-weight:800;color:var(--muted)}
+table.t td{padding:9px 10px;border-bottom:1px solid #efe7d8;vertical-align:middle}
+table.t tr:hover td{background:#fcfaf4}
+.badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:800;background:#f2ece0;border:1px solid var(--line)}
+.badge.blue{background:#e4efff;border-color:#a8c5f0;color:#1d4e96}
+.badge.green{background:#e3f6e9;border-color:#9dd7b0;color:#1c6c39}
+.badge.amber{background:#fff3d6;border-color:#f0cc75;color:#825300}
+
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;font-weight:800;color:var(--muted)}
+
+.subtabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:2px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+.subtab{padding:7px 14px;border-radius:10px;border:2px solid var(--line);background:#faf6ed;font-weight:800;color:var(--muted)}
+.subtab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.mem-card{border:2px solid var(--line);border-radius:16px;padding:14px;background:#fcfaf5;display:flex;flex-direction:column;gap:10px}
+.mem-card.on{background:#fff;border-color:var(--blue);box-shadow:0 3px 12px rgba(45,100,184,.1)}
+.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.stat-box{background:#f5efe3;border-radius:8px;padding:5px 4px;font-size:12px}
+.stat-box b{display:block;font-size:14px;color:var(--ink)}
+
+.core-dots{display:flex;gap:6px;align-items:center}
+.core-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);background:#e6decb;display:grid;place-items:center;font-size:11px;font-weight:800}
+.core-dot.on{background:radial-gradient(circle at 35% 35%,#fff7b2,#f0aa1e)}
+
+.item-chip{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.item-chip .qty{display:flex;align-items:center;gap:4px}
+.item-chip input[type=number]{width:56px;text-align:center;padding:3px 4px;border:1.5px solid var(--line);border-radius:7px}
+
+.chk-card{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.chk-card.on{border-color:var(--green);background:#f3fbf5}
+.chk-card input{margin-top:3px;transform:scale(1.15)}
+
+.sticky-save{position:sticky;bottom:12px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:2px solid var(--ink);border-radius:16px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.15);display:flex;flex-wrap:wrap;align-items:center;gap:10px;z-index:15}
+
+.modal-back{position:fixed;inset:0;background:rgba(28,20,14,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-back.open{display:flex}
+.modal{background:#fff;border:3px solid var(--ink);border-radius:20px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 10px 0 var(--ink);display:flex;flex-direction:column;gap:12px}
+.modal h3{margin:0}
+
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;z-index:200;box-shadow:0 6px 18px rgba(0,0,0,.22);display:none}
+.toast.show{display:block}
+.bar-bg{height:10px;background:#ece4d4;border-radius:6px;overflow:hidden;min-width:120px}
+.bar-bg i{display:block;height:100%;background:linear-gradient(90deg,#3aa862,#5fd085)}
+
+@media (max-width:860px){
+  .app{flex-direction:column}
+  .side{width:100%;border-right:0;border-bottom:2px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}
+  .brand{border-bottom:0;padding:4px 8px}
+  .navbtn{width:auto}
+  .side-box{margin-top:0;margin-left:auto}
+}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="sun">☀️</div>
+      <div>
+        <b>曜光群島・教師後台</b>
+        <small>帳號管理＆數值控制中心</small>
+      </div>
+    </div>
+    <button class="navbtn on" data-view="accounts">👥 帳號與數值管理</button>
+    <button class="navbtn" data-view="cards">🎴 輸出學生帳號卡</button>
+    <button class="navbtn" data-view="classes">🏫 班級與進度控制</button>
+    <button class="navbtn" data-view="stats">📊 學習統計與備份</button>
+    <div class="side-box">
+      <div id="modeBadge" class="pill local">💻 本機管理模式</div>
+      <div id="modeDesc" class="muted">資料儲存在本機瀏覽器，可立即新增帳號、調整所有數值並直接進遊戲測試。</div>
+      <button class="btn sm ghost" id="btnConfig">⚙ 雲端／連線設定</button>
+      <button class="btn sm red" id="btnCloudLogout" style="display:none">登出雲端管理者</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">👥 帳號與數值管理</h1>
+      <span class="sp"></span>
+      <label class="row muted" style="font-weight:700">班級
+        <select class="inp" id="classSel"></select>
+      </label>
+      <button class="btn blue sm" id="btnRefresh">↻ 重新整理</button>
+      <button class="btn sm" id="btnNewAcc">➕ 新增帳號</button>
+    </header>
+    <div class="content" id="viewRoot"></div>
+  </main>
+</div>
+
+<div class="modal-back" id="modalBack">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// ================= GAME METADATA (synced with src/js/data.js, data2.js, maps.js, maps2.js) =================
+const CH_NAMES = [
+  '序章　停電之夜',
+  '第一章　螢火之森',
+  '第二章　燃燈城與黑油礦坑',
+  '第三章　灰霧港',
+  '第四章　伏特鎮與光之搖籃',
+  '第五章　雙生塔',
+  '第六章　萬家燈火與日核之巔',
+];
+const LV_CAP = [3, 7, 11, 15, 19, 23, 28];
+
+const MAPS_LIST = [
+  { id: 'school', name: '龍山國小・夜晚的走廊', ch: 0, x: 2, y: 6 },
+  { id: 'forest', name: '迷霧森林', ch: 1, x: 2, y: 8 },
+  { id: 'village', name: '螢火村', ch: 1, x: 1, y: 7 },
+  { id: 'cave', name: '煙霧洞穴', ch: 1, x: 12, y: 14 },
+  { id: 'cavedeep', name: '煙霧洞穴・深處', ch: 1, x: 15, y: 21 },
+  { id: 'plain', name: '遮光平原', ch: 2, x: 1, y: 8 },
+  { id: 'city', name: '燃燈城', ch: 2, x: 1, y: 8 },
+  { id: 'mine', name: '黑油礦坑', ch: 2, x: 11, y: 1 },
+  { id: 'minedeep', name: '黑油礦坑・最深處', ch: 2, x: 15, y: 1 },
+  { id: 'port', name: '灰霧港', ch: 3, x: 1, y: 8 },
+  { id: 'fogpier', name: '濃霧棧道', ch: 3, x: 15, y: 21 },
+  { id: 'pier', name: '灰霧港・碼頭', ch: 3, x: 8, y: 8 },
+  { id: 'volt', name: '伏特鎮', ch: 4, x: 1, y: 8 },
+  { id: 'wilds', name: '斷線荒原', ch: 4, x: 1, y: 8 },
+  { id: 'cradle', name: '光之搖籃', ch: 4, x: 15, y: 21 },
+  { id: 'twin', name: '雙生原', ch: 5, x: 1, y: 9 },
+  { id: 'tower', name: '串聯塔', ch: 5, x: 15, y: 1 },
+  { id: 'home', name: '萬家燈火城', ch: 6, x: 1, y: 8 },
+  { id: 'pylon', name: '電塔原野', ch: 6, x: 1, y: 8 },
+  { id: 'summit', name: '日核之巔', ch: 6, x: 15, y: 21 },
+];
+
+const MEMBERS = {
+  me:   { name: '主角', hp: [42, 8], mp: [12, 3],   atk: [10, 2.2], def: [6, 1.5], spd: [8, 1] },
+  ying: { name: '小螢', hp: [32, 6], mp: [20, 4],   atk: [7, 1.7],  def: [5, 1.2], spd: [11, 1.3] },
+  jing: { name: '阿鏡', hp: [48, 9], mp: [10, 2],   atk: [9, 2.1],  def: [9, 2],   spd: [6, 0.8] },
+  lan:  { name: '嵐',   hp: [38, 7], mp: [16, 3],   atk: [9, 2],    def: [6, 1.4], spd: [10, 1.2] },
+  volt: { name: '伏特', hp: [40, 8], mp: [18, 3.5], atk: [9, 2.1],  def: [7, 1.6], spd: [9, 1.1] },
+};
+
+const ITEMS = {
+  // 回復道具
+  herb: { name: '草藥', kind: 'use', desc: '回復一位 35 HP' },
+  honey: { name: '螢火蜜', kind: 'use', desc: '回復一位 15 MP' },
+  sunherb: { name: '陽光草藥', kind: 'use', desc: '全隊回復 60 HP' },
+  jelly: { name: '能量果凍', kind: 'use', desc: '全隊回復 25 MP' },
+  // 戰鬥道具
+  glowstick: { name: '螢光棒', kind: 'battle', desc: '3 回合全隊光源攻擊' },
+  solarpanel: { name: '太陽能板', kind: 'battle', desc: '切斷貪油巨獸石油層' },
+  ledbulb: { name: '節能燈泡', kind: 'battle', desc: '驅散黑煙' },
+  wirekit: { name: '電線接頭組', kind: 'battle', desc: '3 回合全隊電流攻擊' },
+  breakerkey: { name: '總開關鑰匙', kind: 'battle', desc: '驅散黑燼並抗黑燼' },
+  // 照明工具 / 武器
+  stick: { name: '木棒', kind: 'weapon', atk: 2 },
+  candle: { name: '蠟燭', kind: 'weapon', atk: 4 },
+  torch: { name: '手電筒', kind: 'weapon', atk: 6 },
+  laser: { name: '雷射筆', kind: 'weapon', atk: 11 },
+  starwand: { name: '星光手杖', kind: 'weapon', atk: 15 },
+  ledtorch: { name: 'LED 手電筒', kind: 'weapon', atk: 18 },
+  coilrod: { name: '銅線雷杖', kind: 'weapon', atk: 20 },
+  // 服裝
+  uniform: { name: '學校制服', kind: 'suit', def: 2 },
+  vest: { name: '反光背心', kind: 'suit', def: 5 },
+  wool: { name: '毛線外套', kind: 'suit', def: 8 },
+  fireproof: { name: '防火工作服', kind: 'suit', def: 10 },
+  oilarmor: { name: '黑油戰甲', kind: 'suit', def: 13 },
+  lightcape: { name: '光之披風', kind: 'suit', def: 14 },
+  insulsuit: { name: '絕緣工作服', kind: 'suit', def: 16 },
+  // 頭部
+  helmet: { name: '工地安全帽', kind: 'head', def: 5 },
+  sunhat: { name: '太陽能帽', kind: 'head', def: 1 },
+  mask: { name: '防煙口罩', kind: 'head', def: 3 },
+  millcap: { name: '風車帽', kind: 'head', def: 6 },
+  mirrorcrown: { name: '鏡光頭冠', kind: 'head', def: 6 },
+  ecomask: { name: '清風口罩', kind: 'head', def: 7 },
+  safetyhelm: { name: '電工安全帽', kind: 'head', def: 7 },
+  // 飾品
+  mirror_s: { name: '小鏡子', kind: 'acc' },
+  buspass: { name: '公車通行證', kind: 'acc', spd: 4 },
+  offband: { name: '隨手關燈手環', kind: 'acc', def: 2 },
+  guardmirror: { name: '守護鏡盾', kind: 'acc', def: 6 },
+  ecobadge: { name: '節能減碳徽章', kind: 'acc', def: 4 },
+  gloves: { name: '橡膠絕緣手套', kind: 'acc', def: 6 },
+  parallelamulet: { name: '並聯護符', kind: 'acc', def: 10 },
+  // 電池與素材
+  batt_c: { name: '碳鋅電池', kind: 'batt' },
+  waste: { name: '廢電池', kind: 'mat' },
+  wick: { name: '蠟燭芯', kind: 'mat' },
+  shard: { name: '鏡片碎片', kind: 'mat' },
+  silk: { name: '遮光絲', kind: 'mat' },
+  seed: { name: '種子', kind: 'mat' },
+  fossil: { name: '化石碎片', kind: 'mat' },
+  oil: { name: '原油滴', kind: 'mat' },
+  filter: { name: '濾網碎片', kind: 'mat' },
+  button: { name: '開關按鈕', kind: 'mat' },
+  straw: { name: '稻草束', kind: 'mat' },
+  copper: { name: '銅線頭', kind: 'mat' },
+  bulbglass: { name: '燈泡玻璃罩', kind: 'mat' },
+  ledchip: { name: 'LED 晶片', kind: 'mat' },
+  fuse: { name: '保險絲', kind: 'mat' },
+};
+
+const SPIRITS = {
+  sp_candle: '燭光童子 (Ch1 光源)', sp_bulb: '明燈精 (Ch1 光源)', sp_mirror: '反射精 (Ch1 反射)',
+  sp_ray: '直光精 (Ch1 直進)', sp_laser: '光箭精 (Ch1 直進)', sp_foil: '亮箔精 (Ch1 反射)',
+  sp_season: '四季陽精 (Ch2 太陽)', sp_sprout: '向陽芽 (Ch2 太陽)', sp_solar: '太陽能精 (Ch2 再生)',
+  sp_energy: '能源博士 (Ch2 能源)', sp_heater: '熱水精 (Ch2 能源)', sp_gas: '瓦斯精 (Ch2 燃燒)', sp_plant: '發電精 (Ch2 燃燒)',
+  sp_lowc: '減碳精 (Ch3 減碳)', sp_wise: '惜電精 (Ch3 節能)', sp_bus: '公車精 (Ch3 運輸)', sp_switch: '關燈精 (Ch3 節能)', sp_ebike: '電動精 (Ch3 運輸)',
+  sp_loop: '迴路精 (Ch4 通路)', sp_screw: '螺紋精 (Ch4 通路)', sp_copper: '銅線精 (Ch4 導體)',
+  sp_rubber: '橡膠精 (Ch4 絕緣)', sp_switch2: '開關精 (Ch4 開關)', sp_check: '檢修精 (Ch4 通路)',
+  sp_series: '串聯精 (Ch5 串聯)', sp_parallel: '並聯精 (Ch5 並聯)', sp_bulbs: '雙燈精 (Ch5 並聯)',
+  sp_xmas: '耶誕燈精 (Ch5 並聯)', sp_led: 'LED 精 (Ch5 LED)', sp_fuse: '保險絲精 (Ch5 安全)',
+  sp_fresh: '換新精 (Ch6 電池)', sp_recycle: '回收精 (Ch6 回收)', sp_remove: '取電池精 (Ch6 電池)',
+  sp_plug: '插頭精 (Ch6 安全)', sp_dry: '乾手精 (Ch6 安全)', sp_breaker: '總開關精 (Ch6 安全)',
+};
+
+const FLAG_DEFS = [
+  ['got_torch', 'Ch0 已拿手電筒'],
+  ['done_mirrorEnd', 'Ch0 已觸發校舍鏡子結局'],
+  ['caveOpen', 'Ch1 煙霧洞穴已開放'],
+  ['yingJoined', 'Ch1 小螢已入隊'],
+  ['kidsSaved', 'Ch1 已救出三個孩子'],
+  ['jingJoined', 'Ch1 阿鏡已入隊'],
+  ['mazeOpen', 'Ch1 鏡子機關門已開'],
+  ['done_boss1', 'Ch1 已擊敗遮光巨影'],
+  ['done_sortLab', 'Ch2 已完成能源分類'],
+  ['lanJoined', 'Ch2 嵐已入隊'],
+  ['ghostDone', 'Ch2 已完成化石亡靈劇情'],
+  ['done_boss2', 'Ch2 已擊敗貪油巨獸'],
+  ['debateDone', 'Ch3 已完成金燈大亨辯論'],
+  ['burn1', 'Ch3 已勸阻燃燒 (1)'],
+  ['burn2', 'Ch3 已勸阻燃燒 (2)'],
+  ['burn3', 'Ch3 已勸阻燃燒 (3)'],
+  ['portReady', 'Ch3 灰霧港已清除黑煙'],
+  ['done_boss3', 'Ch3 已擊敗黑煙龍'],
+  ['act1Done', '第一幕已完結'],
+  ['act2', '第二幕已開始'],
+  ['cradleTold', 'Ch4 已聽博士說明光之搖籃'],
+  ['done_torchLab', 'Ch4 已完成拆解手提燈籠'],
+  ['done_circuitLab', 'Ch4 已完成電路讓燈泡亮'],
+  ['voltJoined', 'Ch4 伏特已入隊'],
+  ['done_condLab', 'Ch4 已完成導電測試'],
+  ['done_switchLab', 'Ch4 已完成簡易開關'],
+  ['cradleOpen', 'Ch4 光之搖籃迷宮已開'],
+  ['done_boss4', 'Ch4 已擊敗斷路魔像'],
+  ['yingLit', 'Ch4 小螢光芒已恢復'],
+  ['keeperTold', 'Ch5 已見過守塔人'],
+  ['done_batLab', 'Ch5 已完成電池串並聯'],
+  ['done_bulbLab', 'Ch5 已完成燈泡串並聯'],
+  ['done_ledLab', 'Ch5 已完成 LED 實驗'],
+  ['towerOpen', 'Ch5 串聯塔已開'],
+  ['done_boss5', 'Ch5 已擊敗雙頭電蛇'],
+  ['jingBack', 'Ch5 阿鏡已歸隊'],
+  ['done_safetyLab', 'Ch6 已完成用電安全搜查'],
+  ['done_recycleLab', 'Ch6 已完成廢電池回收'],
+  ['done_stairLab', 'Ch6 已完成雙控開關'],
+  ['gotKey', 'Ch6 已取得總開關鑰匙'],
+  ['done_boss6', 'Ch6 已擊敗黑燼王（全破）'],
+];
+
+const CONCEPT_NAMES = {
+  '3-1:see': '有光才看得見', '3-1:src': '會自己發光的才是光源', '3-1:line': '光直線前進', '3-1:refl': '光遇到鏡子會反射', '3-1:safe': '雷射光不可照眼',
+  '3-2:sun': '太陽提供光和熱', '3-2:fossil': '化石燃料不可再生', '3-2:renew': '再生能源可補充', '3-2:power': '燃料燃燒可發電', '3-2:energy': '能源概念',
+  '3-3:air': '露天燃燒空汙', '3-3:carbon': '減碳減排', '3-3:save': '節能不浪費', '3-3:move': '大眾運輸節能',
+  '4-1:bulb': '燈泡電池構造', '4-1:circ': '通路與斷路', '4-1:pole': '電池正負極', '4-1:switch': '開關控制電路', '4-1:cond': '良導體與不良導體',
+  '4-2:bat': '電池串聯與並聯', '4-2:bulbs': '燈泡並聯比較亮', '4-2:circ': '串聯一斷全滅', '4-2:led': 'LED 長正短負',
+  '4-3:kind': '電池種類', '4-3:use': '正確使用電池', '4-3:recycle': '廢電池回收', '4-3:safe': '用電安全', '4-3:save': '節約用電',
+};
+
+// ================= SAVE / STAT HELPERS =================
+function freshSave(nick) {
+  return {
+    v: 1,
+    name: nick || '',
+    look: { gender: 'b', hair: 0, skin: 0 },
+    ch: 0,
+    map: 'school',
+    x: 2,
+    y: 6,
+    core: 7,
+    shards: 0,
+    temp: 50,
+    party: ['me'],
+    members: { me: { lv: 1, exp: 0, hp: 42, mp: 12 } },
+    gear: {},
+    learned: { me: [] },
+    gold: 30,
+    items: { herb: 2 },
+    owned: ['stick', 'uniform'],
+    equip: { weapon: 'stick', suit: 'uniform', head: null, acc: null, batt: null },
+    fused: {},
+    batt: 0,
+    spirits: [],
+    spiritEq: [],
+    dex: {},
+    flags: {},
+    seen: {},
+    tiles: {},
+    asked: {},
+    mistakes: {},
+    conceptOk: {},
+    notes: [],
+    log: [],
+    playMs: 0,
+    updated: Date.now(),
+  };
+}
+
+function normalizeSave(raw, nick) {
+  const s = Object.assign(freshSave(nick || ''), raw || {});
+  s.look = Object.assign({ gender: 'b', hair: 0, skin: 0 }, s.look || {});
+  s.equip = Object.assign({ weapon: 'stick', suit: 'uniform', head: null, acc: null, batt: null }, s.equip || {});
+  s.gear = s.gear || {};
+  s.members = s.members || { me: { lv: 1, exp: 0, hp: 42, mp: 12 } };
+  s.items = s.items || {};
+  s.owned = Array.isArray(s.owned) ? s.owned : ['stick', 'uniform'];
+  s.party = Array.isArray(s.party) && s.party.length ? s.party : ['me'];
+  s.spirits = Array.isArray(s.spirits) ? s.spirits : [];
+  s.spiritEq = Array.isArray(s.spiritEq) ? s.spiritEq : [];
+  s.flags = s.flags || {};
+  s.mistakes = s.mistakes || {};
+  s.conceptOk = s.conceptOk || {};
+  s.dex = s.dex || {};
+  if (!s.name && nick) s.name = nick;
+  return s;
+}
+
+function calcMemberStats(id, save) {
+  const b = MEMBERS[id];
+  const m = (save.members && save.members[id]) || { lv: 1, hp: 1, mp: 1 };
+  const L = Math.max(0, Number(m.lv || 1) - 1);
+  const st = {
+    hp: Math.round(b.hp[0] + b.hp[1] * L),
+    mp: Math.round(b.mp[0] + b.mp[1] * L),
+    atk: Math.round(b.atk[0] + b.atk[1] * L),
+    def: Math.round(b.def[0] + b.def[1] * L),
+    spd: Math.round(b.spd[0] + b.spd[1] * L),
+  };
+  const eq = id === 'me' ? (save.equip || {}) : ((save.gear && save.gear[id]) || {});
+  ['weapon', 'suit', 'head', 'acc'].forEach((slot) => {
+    const it = ITEMS[eq[slot]];
+    if (!it) return;
+    if (it.atk) st.atk += it.atk;
+    if (it.def) st.def += it.def;
+    if (it.spd) st.spd += it.spd;
+  });
+  return st;
+}
+
+function applyChapterPreset(cur, ch) {
+  const S = freshSave(cur.name || '');
+  if (cur.look) S.look = Object.assign({}, cur.look);
+  if (ch >= 1) { S.flags.got_torch = 1; S.owned.push('torch'); S.equip.weapon = 'torch'; S.equip.batt = 'batt_c'; S.batt = 100; S.items.batt_c = 2; S.items.herb = 4; S.ch = 1; S.core = 7; S.map = 'forest'; S.x = 2; S.y = 8; S.flags.done_mirrorEnd = 1; }
+  if (ch >= 2) { S.ch = 2; S.core = 5; S.shards = 1; S.map = 'plain'; S.x = 1; S.y = 8; ['caveOpen', 'yingJoined', 'kidsSaved', 'jingJoined', 'mazeOpen', 'done_boss1'].forEach((f) => { S.flags[f] = 1; }); S.party = ['me', 'ying', 'jing']; S.gold = 120; }
+  if (ch >= 3) { S.ch = 3; S.core = 3; S.shards = 2; S.map = 'port'; S.x = 1; S.y = 8; ['lanJoined', 'done_sortLab', 'done_boss2'].forEach((f) => { S.flags[f] = 1; }); S.party.push('lan'); S.gold = 200; }
+  if (ch >= 4) { S.ch = 4; S.core = 2; S.shards = 3; S.map = 'volt'; S.x = 1; S.y = 8; ['act1Done', 'act2', 'done_boss3', 'portReady', 'debateDone'].forEach((f) => { S.flags[f] = 1; }); S.party = ['me', 'lan']; S.flags.yingLit = false; S.gold = 260; }
+  if (ch >= 5) { S.ch = 5; S.core = 1; S.map = 'twin'; S.x = 1; S.y = 9; ['cradleTold', 'done_torchLab', 'done_circuitLab', 'done_condLab', 'done_switchLab', 'cradleOpen', 'done_boss4', 'voltJoined'].forEach((f) => { S.flags[f] = 1; }); S.flags.yingLit = true; S.party = ['me', 'ying', 'lan', 'volt']; S.gold = 320; }
+  if (ch >= 6) { S.ch = 6; S.core = 0; S.map = 'home'; S.x = 1; S.y = 8; ['keeperTold', 'done_batLab', 'done_bulbLab', 'done_ledLab', 'towerOpen', 'done_boss5', 'jingBack'].forEach((f) => { S.flags[f] = 1; }); S.party = ['me', 'ying', 'jing', 'lan', 'volt']; S.gold = 400; }
+  const defLv = [1, 4, 8, 12, 16, 20, 24][ch] || 1;
+  S.party.forEach((id) => {
+    S.members[id] = { lv: defLv, exp: 0, hp: 1, mp: 1 };
+    const st = calcMemberStats(id, S);
+    S.members[id].hp = st.hp;
+    S.members[id].mp = st.mp;
+  });
+  return S;
+}
+
+// ================= DUAL STORAGE ADAPTER (LOCAL + APPS SCRIPT CLOUD) =================
+const AdminAPI = (() => {
+  const DB_KEY = 'yg.admin.db';
+  const API_KEY = 'yg.admin.api';
+  const TOK_KEY = 'yg.admin.token';
+
+  function detectApi() {
+    try {
+      const u = new URL(location.href).searchParams.get('api');
+      if (u) { localStorage.setItem(API_KEY, u); return u; }
+    } catch (e) { /* */ }
+    const saved = localStorage.getItem(API_KEY);
+    if (saved) return saved;
+    const w = window.CLOUD_API_URL || '';
+    if (w && !w.includes('請換成你的部署ID')) return w;
+    return '';
+  }
+
+  let apiUrl = detectApi();
+  let tToken = sessionStorage.getItem(TOK_KEY) || '';
+
+  const isCloudConfigured = () => !!(apiUrl && !apiUrl.includes('請換成你的部署ID'));
+  const isCloudAuthed = () => isCloudConfigured() && !!tToken;
+  const nowStr = () => new Date().toISOString().slice(0, 16).replace('T', ' ');
+  const pad2 = (v) => { const s = String(v || '').trim(); return s.length === 1 ? '0' + s : s; };
+  const randPw = () => String(Math.floor(1000 + Math.random() * 9000));
+
+  function readLocalDB() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DB_KEY) || 'null');
+      if (raw && raw.classes && raw.students) return raw;
+    } catch (e) { /* init */ }
+    const seedSave = applyChapterPreset(freshSave('小光'), 1);
+    const db = {
+      classes: { '401': { id: '401', name: '四年一班（示範）', status: 'OPEN', maxCh: 6, broadcast: '' } },
+      students: {
+        '401_01': {
+          id: '401_01', classId: '401', seat: '01', nick: '小光', password: '1234',
+          save: seedSave, ok: 4, ng: 1, minutes: 8, updated: nowStr(),
+        },
+      },
+    };
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    return db;
+  }
+
+  function writeLocalDB(db) {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+  }
+
+  function summarizeLocalStudent(st) {
+    const sv = st.save ? normalizeSave(st.save, st.nick) : null;
+    const mist = sv ? (sv.mistakes || {}) : {};
+    const ghosts = Object.values(mist).filter((m) => m && m.stage < 2).length;
+    const conc = sv ? Object.values(sv.conceptOk || {}).reduce((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0]) : [0, 0];
+    return {
+      id: st.id,
+      classId: st.classId,
+      seat: st.seat,
+      nick: st.nick,
+      password: st.password || '',
+      ch: sv ? Number(sv.ch || 0) : 0,
+      lv: sv && sv.members && sv.members.me ? sv.members.me.lv : '',
+      gold: sv ? Number(sv.gold || 0) : 0,
+      temp: sv ? sv.temp : '',
+      dex: sv ? Object.keys(sv.dex || {}).length : 0,
+      ghosts,
+      party: sv ? sv.party : [],
+      map: sv ? sv.map : '',
+      hasSave: !!sv,
+      ok: Number(st.ok != null ? st.ok : conc[0]),
+      ng: Number(st.ng != null ? st.ng : conc[1]),
+      minutes: st.minutes || (sv ? Math.round((sv.playMs || 0) / 60000) : 0),
+      act1: !!(sv && sv.flags && sv.flags.act1Done),
+      updated: st.updated || '',
+    };
+  }
+
+  async function cloudCall(action, payload) {
+    let wait = 700, lastErr = null;
+    for (let k = 0; k < 5; k++) {
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify(Object.assign({ action }, payload || {})),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        });
+        const o = await res.json();
+        if (o && o.busy) { lastErr = new Error('伺服器忙碌'); }
+        else if (o && o.error) throw new Error(o.error);
+        else return o;
+      } catch (e) {
+        lastErr = e;
+        if (/密碼|找不到|未知|權限|老師|token|登入|存在/.test(e.message)) throw e;
+      }
+      await new Promise((r) => setTimeout(r, wait));
+      wait = Math.min(wait * 1.8, 4500);
+    }
+    throw lastErr || new Error('雲端連線失敗');
+  }
+
+  async function getDashboard(classId) {
+    if (isCloudAuthed()) {
+      const r = await cloudCall('teacherData', { token: tToken, classId: classId || '' });
+      return r;
+    }
+    const db = readLocalDB();
+    const classes = Object.values(db.classes);
+    const cid = (classId && db.classes[classId]) ? classId : (classes[0] && classes[0].id) || '401';
+    const wrong = {};
+    const concepts = {};
+    const students = Object.values(db.students)
+      .filter((s) => s.classId === cid)
+      .map((s) => {
+        const sv = s.save;
+        if (sv && sv.mistakes) {
+          Object.keys(sv.mistakes).forEach((q) => {
+            const m = sv.mistakes[q];
+            wrong[q] = wrong[q] || { qid: q, c: m.c, n: 0 };
+            wrong[q].n += Number(m.n || 1);
+          });
+        }
+        if (sv && sv.conceptOk) {
+          Object.keys(sv.conceptOk).forEach((c) => {
+            concepts[c] = concepts[c] || [0, 0];
+            concepts[c][0] += sv.conceptOk[c][0] || 0;
+            concepts[c][1] += sv.conceptOk[c][1] || 0;
+          });
+        }
+        return summarizeLocalStudent(s);
+      })
+      .sort((a, b) => Number(a.seat) - Number(b.seat));
+    const wrongTop = Object.values(wrong).sort((a, b) => b.n - a.n).slice(0, 15);
+    return { classId: cid, classes, students, wrongTop, concepts };
+  }
+
+  async function createStudent({ classId, seat, nick, password, save, overwrite }) {
+    if (isCloudAuthed()) {
+      return cloudCall('teacherCreateStudent', { token: tToken, classId, seat, nick, password, save, overwrite });
+    }
+    const db = readLocalDB();
+    const cid = String(classId || '').trim();
+    const sPad = pad2(seat);
+    const id = cid + '_' + sPad;
+    if (!cid || !sPad) throw new Error('請填寫班級代碼與座號');
+    if (db.students[id] && !overwrite) throw new Error('帳號已存在：' + id);
+    if (!db.classes[cid]) db.classes[cid] = { id: cid, name: cid, status: 'OPEN', maxCh: 6, broadcast: '' };
+    const pw = String(password || '').trim() || randPw();
+    db.students[id] = {
+      id, classId: cid, seat: sPad, nick: (nick || sPad).trim().slice(0, 16), password: pw,
+      save: save ? normalizeSave(save, nick) : null, ok: 0, ng: 0, minutes: 0, updated: nowStr(),
+    };
+    writeLocalDB(db);
+    return { ok: true, student: { id, classId: cid, seat: sPad, nick: db.students[id].nick, password: pw } };
+  }
+
+  async function getStudent(studentId) {
+    if (isCloudAuthed()) {
+      const r = await cloudCall('teacherGetStudent', { token: tToken, studentId });
+      const sv = r.save ? JSON.parse(r.save) : freshSave(r.student.nick);
+      return { student: r.student, save: normalizeSave(sv, r.student.nick) };
+    }
+    const db = readLocalDB();
+    const st = db.students[studentId];
+    if (!st) throw new Error('找不到學生帳號：' + studentId);
+    const sv = normalizeSave(st.save || freshSave(st.nick), st.nick);
+    return { student: summarizeLocalStudent(st), save: sv };
+  }
+
+  async function updateStudent({ studentId, nick, password, save, kickSession }) {
+    if (isCloudAuthed()) {
+      return cloudCall('teacherUpdateStudent', { token: tToken, studentId, nick, password, save, kickSession });
+    }
+    const db = readLocalDB();
+    const st = db.students[studentId];
+    if (!st) throw new Error('找不到學生帳號');
+    if (nick !== undefined) st.nick = String(nick).trim().slice(0, 16) || st.nick;
+    if (password !== undefined && String(password).trim()) st.password = String(password).trim();
+    if (save !== undefined) st.save = normalizeSave(save, st.nick);
+    st.updated = nowStr();
+    writeLocalDB(db);
+    return { ok: true };
+  }
+
+  async function deleteStudent(studentId) {
+    if (isCloudAuthed()) return cloudCall('teacherDeleteStudent', { token: tToken, studentId });
+    const db = readLocalDB();
+    delete db.students[studentId];
+    writeLocalDB(db);
+    return { ok: true };
+  }
+
+  async function resetPassword(studentId) {
+    if (isCloudAuthed()) return cloudCall('teacherResetPw', { token: tToken, studentId });
+    const db = readLocalDB();
+    const st = db.students[studentId];
+    if (!st) throw new Error('找不到學生');
+    st.password = randPw();
+    writeLocalDB(db);
+    return { password: st.password };
+  }
+
+  async function resetSave(studentId) {
+    if (isCloudAuthed()) return cloudCall('teacherResetSave', { token: tToken, studentId });
+    const db = readLocalDB();
+    const st = db.students[studentId];
+    if (!st) throw new Error('找不到學生');
+    st.save = null; st.ok = 0; st.ng = 0; st.minutes = 0; st.updated = nowStr();
+    writeLocalDB(db);
+    return { ok: true };
+  }
+
+  async function importStudents(classId, rows, resetPw) {
+    if (isCloudAuthed()) return cloudCall('teacherImport', { token: tToken, classId, rows, reset: resetPw });
+    const db = readLocalDB();
+    const cid = String(classId || '').trim();
+    if (!cid) throw new Error('請填班級代碼');
+    if (!db.classes[cid]) db.classes[cid] = { id: cid, name: cid, status: 'OPEN', maxCh: 6, broadcast: '' };
+    const accounts = [];
+    rows.forEach(([seatRaw, nickRaw]) => {
+      const seat = pad2(seatRaw), nick = String(nickRaw || '').trim().slice(0, 16) || seat, id = cid + '_' + seat;
+      const cur = db.students[id];
+      const pw = (cur && !resetPw && cur.password) ? cur.password : randPw();
+      db.students[id] = cur ? Object.assign(cur, { nick, password: pw, updated: nowStr() })
+        : { id, classId: cid, seat, nick, password: pw, save: null, ok: 0, ng: 0, minutes: 0, updated: nowStr() };
+      accounts.push({ classId: cid, seat, nick, password: pw });
+    });
+    writeLocalDB(db);
+    return { accounts };
+  }
+
+  async function saveClass(cls) {
+    if (isCloudAuthed()) return cloudCall('teacherSaveClass', { token: tToken, cls });
+    const db = readLocalDB();
+    if (!cls.id) throw new Error('請填班級代碼');
+    db.classes[cls.id] = Object.assign({ status: 'OPEN', maxCh: 6, broadcast: '' }, cls);
+    writeLocalDB(db);
+    return { ok: true };
+  }
+
+  async function cloudLogin(url, user, pass) {
+    apiUrl = url.trim();
+    localStorage.setItem(API_KEY, apiUrl);
+    const r = await cloudCall('teacherLogin', { user, pass });
+    tToken = r.token;
+    sessionStorage.setItem(TOK_KEY, tToken);
+    return r;
+  }
+
+  function disconnectCloud() {
+    tToken = '';
+    sessionStorage.removeItem(TOK_KEY);
+  }
+
+  function setApiUrl(url) {
+    apiUrl = (url || '').trim();
+    if (apiUrl) localStorage.setItem(API_KEY, apiUrl);
+    else localStorage.removeItem(API_KEY);
+  }
+
+  async function setTeacherPassword(pass) {
+    if (!pass || String(pass).length < 4) throw new Error('密碼至少 4 個字');
+    if (isCloudAuthed()) return cloudCall('teacherSetPass', { token: tToken, pass });
+    const db = readLocalDB();
+    db.adminPass = String(pass);
+    writeLocalDB(db);
+    return { ok: true };
+  }
+
+  return {
+    get apiUrl() { return apiUrl; },
+    isCloudConfigured, isCloudAuthed,
+    readLocalDB, writeLocalDB,
+    getDashboard, createStudent, getStudent, updateStudent, deleteStudent,
+    resetPassword, resetSave, importStudents, saveClass,
+    cloudLogin, disconnectCloud, setApiUrl, setTeacherPassword,
+  };
+})();
+
+// ================= UI CONTROLLER =================
+const $ = (s, p = document) => p.querySelector(s);
+const $$ = (s, p = document) => Array.from(p.querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let state = {
+  view: 'accounts',
+  classId: '',
+  search: '',
+  showPw: false,
+  dash: null,
+  edit: null, // { student, save, subtab }
+  cards: { perPage: 8, gameUrl: '', showUrl: true, showCut: true, sel: null, clsKey: '' },
+};
+
+function toast(msg, ms = 2600) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+function openModal(html) {
+  $('#modalBox').innerHTML = html;
+  $('#modalBack').classList.add('open');
+}
+function closeModal() {
+  $('#modalBack').classList.remove('open');
+}
+$('#modalBack').onclick = (e) => { if (e.target === $('#modalBack')) closeModal(); };
+
+function updateModeBadge() {
+  const b = $('#modeBadge'), d = $('#modeDesc'), out = $('#btnCloudLogout');
+  if (AdminAPI.isCloudAuthed()) {
+    b.className = 'pill ok';
+    b.textContent = '☁️ 雲端試算表連線中';
+    d.textContent = '所有新增帳號與數值調整會即時寫入 Google 試算表。';
+    out.style.display = '';
+  } else if (AdminAPI.isCloudConfigured()) {
+    b.className = 'pill cloud';
+    b.textContent = '💻 本機模式（未登入雲端）';
+    d.textContent = '已偵測到雲端網址；目前操作本機資料，可隨時點下方登入雲端。';
+    out.style.display = 'none';
+  } else {
+    b.className = 'pill local';
+    b.textContent = '💻 本機管理模式';
+    d.textContent = '不需設定雲端即可新增帳號、控制全部數值並直接啟動遊戲測試。';
+    out.style.display = 'none';
+  }
+}
+
+async function refreshDashboard(preserveView) {
+  updateModeBadge();
+  try {
+    state.dash = await AdminAPI.getDashboard(state.classId);
+    state.classId = state.dash.classId;
+    const sel = $('#classSel');
+    sel.innerHTML = state.dash.classes.map((c) => `<option value="${esc(c.id)}" ${c.id === state.classId ? 'selected' : ''}>${esc(c.name || c.id)} (${esc(c.id)})</option>`).join('');
+  } catch (e) {
+    toast('讀取失敗：' + e.message, 4000);
+    return;
+  }
+  if (!preserveView || !state.edit) renderView();
+}
+
+function setView(v) {
+  state.view = v;
+  if (v !== 'editor') state.edit = null;
+  $$('.navbtn').forEach((b) => b.classList.toggle('on', b.dataset.view === (v === 'editor' ? 'accounts' : v)));
+  const titles = { accounts: '👥 帳號與數值管理', cards: '🎴 輸出學生帳號卡', editor: '🎛 帳號數值細部控制', classes: '🏫 班級與進度控制', stats: '📊 學習統計與備份' };
+  $('#pageTitle').textContent = titles[v] || titles.accounts;
+  renderView();
+}
+
+function renderView() {
+  const root = $('#viewRoot');
+  if (!state.dash) { root.innerHTML = '<div class="card">讀取中…</div>'; return; }
+  if (state.view === 'accounts') renderAccounts(root);
+  else if (state.view === 'cards') renderCards(root);
+  else if (state.view === 'editor' && state.edit) renderEditor(root);
+  else if (state.view === 'classes') renderClasses(root);
+  else if (state.view === 'stats') renderStats(root);
+}
+
+// ================= VIEW 1: ACCOUNTS TABLE =================
+function renderAccounts(root) {
+  const studs = state.dash.students || [];
+  const q = state.search.trim().toLowerCase();
+  const list = q ? studs.filter((s) => `${s.id} ${s.seat} ${s.nick}`.toLowerCase().includes(q)) : studs;
+  const started = studs.filter((s) => s.hasSave || Number(s.lv) > 0);
+  const avgLv = started.length ? (started.reduce((a, b) => a + Number(b.lv || 1), 0) / started.length).toFixed(1) : '-';
+  const avgGold = started.length ? Math.round(started.reduce((a, b) => a + Number(b.gold || 0), 0) / started.length) : '-';
+
+  root.innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><small>班級總帳號數</small><b>${studs.length}</b></div>
+      <div class="kpi"><small>已建立存檔</small><b>${started.length}</b></div>
+      <div class="kpi"><small>平均主角等級</small><b>Lv ${avgLv}</b></div>
+      <div class="kpi"><small>平均能量幣</small><b>${avgGold}</b></div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <input class="inp" id="accSearch" style="min-width:220px" placeholder="🔍 搜尋帳號 / 座號 / 暱稱" value="${esc(state.search)}">
+        <label class="row muted" style="font-weight:700"><input type="checkbox" id="chkShowPw" ${state.showPw ? 'checked' : ''}> 顯示密碼</label>
+        <span class="sp"></span>
+        <button class="btn sm ghost" id="btnBatch">📋 批次匯入帳號</button>
+        <button class="btn sm blue" id="btnGoCards">🎴 輸出學生帳號卡</button>
+        <button class="btn sm" id="btnAddInCard">➕ 新增帳號</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="t">
+          <thead>
+            <tr>
+              <th>帳號 ID</th><th>座號</th><th>暱稱</th><th>密碼</th>
+              <th>章節 / 地圖</th><th>等級</th><th>能量幣</th><th>圖鑑 / 殘影</th><th>更新時間</th><th>操作控制</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map((s) => {
+              const mp = MAPS_LIST.find((m) => m.id === s.map);
+              const chTxt = s.act1 ? '第一幕完' : (CH_NAMES[s.ch] ? CH_NAMES[s.ch].split('　')[0] : '未開始');
+              return `<tr>
+                <td><code>${esc(s.id)}</code></td>
+                <td><b>${esc(s.seat)}</b></td>
+                <td><b>${esc(s.nick)}</b></td>
+                <td><code>${state.showPw ? esc(s.password || '****') : '••••'}</code></td>
+                <td><span class="badge blue">${esc(chTxt)}</span>${mp ? `<br><small class="muted">${esc(mp.name)}</small>` : ''}</td>
+                <td><span class="badge amber">Lv ${s.lv || '-'}</span></td>
+                <td><b>${s.gold || 0}</b></td>
+                <td>${s.dex || 0} / ${s.ghosts || 0}</td>
+                <td><small class="muted">${esc(s.updated || '-')}</small></td>
+                <td>
+                  <div class="row">
+                    <button class="btn sm blue" data-edit="${esc(s.id)}">🎛 控制數值</button>
+                    ${!AdminAPI.isCloudAuthed() ? `<button class="btn sm green" data-play="${esc(s.id)}">▶ 測試此帳號</button>` : ''}
+                    <button class="btn sm ghost" data-pw="${esc(s.id)}">🔑 重設密碼</button>
+                    <button class="btn sm red" data-del="${esc(s.id)}">🗑</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('') || '<tr><td colspan="10" class="muted" style="text-align:center;padding:24px">目前沒有符合條件的帳號，請按「➕ 新增帳號」。</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+  $('#accSearch').oninput = (e) => { state.search = e.target.value; renderAccounts(root); const el = $('#accSearch'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
+  $('#chkShowPw').onchange = (e) => { state.showPw = e.target.checked; renderAccounts(root); };
+  $('#btnAddInCard').onclick = openCreateModal;
+  $('#btnBatch').onclick = openBatchImportModal;
+  $('#btnGoCards').onclick = () => setView('cards');
+  $$('[data-edit]', root).forEach((b) => { b.onclick = () => loadEditor(b.dataset.edit); });
+  $$('[data-play]', root).forEach((b) => { b.onclick = () => launchGameWithAccount(b.dataset.play, '教師測試版.html'); });
+  $$('[data-pw]', root).forEach((b) => {
+    b.onclick = async () => {
+      try {
+        const r = await AdminAPI.resetPassword(b.dataset.pw);
+        toast('已重設密碼為：' + r.password, 3500);
+        await refreshDashboard();
+      } catch (e) { toast(e.message); }
+    };
+  });
+  $$('[data-del]', root).forEach((b) => {
+    b.onclick = async () => {
+      if (!confirm(`確定刪除帳號 ${b.dataset.del}？此操作無法復原。`)) return;
+      try {
+        await AdminAPI.deleteStudent(b.dataset.del);
+        toast('已刪除帳號 ' + b.dataset.del);
+        await refreshDashboard();
+      } catch (e) { toast(e.message); }
+    };
+  });
+}
+
+function launchGameWithAccount(studentId, targetHtml) {
+  if (AdminAPI.isCloudAuthed()) {
+    toast('請先在「教師測試版」或「連線過關版」使用該學生帳密登入。', 3500);
+    return;
+  }
+  const url = `${targetHtml}?adminAcc=${encodeURIComponent(studentId)}`;
+  window.open(url, '_blank');
+}
+
+function openCreateModal() {
+  const nextSeat = (() => {
+    const nums = (state.dash && state.dash.students || []).map((s) => Number(s.seat) || 0);
+    return String((nums.length ? Math.max(...nums) : 0) + 1).padStart(2, '0');
+  })();
+  openModal(`
+    <h3>➕ 新增學生帳號</h3>
+    <div class="grid2">
+      <div class="field"><label>班級代碼</label><input class="inp" id="naCls" value="${esc(state.classId || '401')}"></div>
+      <div class="field"><label>座號（自動補零）</label><input class="inp" id="naSeat" value="${esc(nextSeat)}"></div>
+      <div class="field"><label>學生暱稱</label><input class="inp" id="naNick" placeholder="例如：小明"></div>
+      <div class="field"><label>密碼（留空自動產生 4 碼）</label><input class="inp" id="naPw" placeholder="例如：1234"></div>
+      <div class="field"><label>初始章節進度</label>
+        <select class="inp" id="naCh">${CH_NAMES.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>初始主角等級</label><input class="inp" id="naLv" type="number" min="1" max="99" value="1"></div>
+      <div class="field"><label>初始能量幣</label><input class="inp" id="naGold" type="number" min="0" value="100"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="sp"></span>
+      <button class="btn ghost" id="naCancel">取消</button>
+      <button class="btn" id="naGo">建立帳號</button>
+    </div>`);
+  $('#naCancel').onclick = closeModal;
+  $('#naGo').onclick = async () => {
+    const ch = Number($('#naCh').value);
+    const lv = Math.max(1, Number($('#naLv').value) || 1);
+    const gold = Math.max(0, Number($('#naGold').value) || 0);
+    const nick = $('#naNick').value.trim() || $('#naSeat').value.trim();
+    const save = applyChapterPreset(freshSave(nick), ch);
+    save.party.forEach((id) => {
+      save.members[id].lv = lv;
+      const st = calcMemberStats(id, save);
+      save.members[id].hp = st.hp;
+      save.members[id].mp = st.mp;
+    });
+    save.gold = gold;
+    try {
+      const r = await AdminAPI.createStudent({
+        classId: $('#naCls').value.trim(),
+        seat: $('#naSeat').value.trim(),
+        nick,
+        password: $('#naPw').value.trim(),
+        save,
+      });
+      closeModal();
+      state.classId = r.student.classId;
+      toast(`已建立帳號 ${r.student.id}（密碼：${r.student.password}）`, 3500);
+      await refreshDashboard();
+    } catch (e) { toast(e.message, 3500); }
+  };
+}
+
+function openBatchImportModal() {
+  openModal(`
+    <h3>📋 批次匯入帳號</h3>
+    <p class="muted">每行一位學生：<code>座號,暱稱</code>（例如 <code>02,小風</code>），密碼會自動隨機產生 4 位數字。</p>
+    <div class="field"><label>班級代碼</label><input class="inp" id="biCls" value="${esc(state.classId || '401')}"></div>
+    <div class="field"><label>名單內容</label><textarea class="inp" id="biTxt" placeholder="02,小風\n03,阿明\n04,小晴"></textarea></div>
+    <label class="row muted"><input type="checkbox" id="biReset"> 若帳號已存在，同時重設密碼</label>
+    <div id="biRes"></div>
+    <div class="row">
+      <span class="sp"></span>
+      <button class="btn ghost" id="biClose">關閉</button>
+      <button class="btn" id="biGo">開始匯入</button>
+    </div>`);
+  $('#biClose').onclick = closeModal;
+  $('#biGo').onclick = async () => {
+    const rows = $('#biTxt').value.split(/\n/).map((l) => l.split(/[,，\t]/).map((x) => x.trim())).filter((r) => r[0] && r[1]);
+    if (!rows.length) return toast('請至少輸入一行有效資料');
+    try {
+      const r = await AdminAPI.importStudents($('#biCls').value.trim(), rows, $('#biReset').checked);
+      $('#biRes').innerHTML = `<div class="badge green">成功匯入 ${r.accounts.length} 筆帳號</div>
+        <table class="t" style="margin-top:8px"><tr><th>班級</th><th>座號</th><th>暱稱</th><th>密碼</th></tr>
+        ${r.accounts.map((a) => `<tr><td>${esc(a.classId)}</td><td>${esc(a.seat)}</td><td>${esc(a.nick)}</td><td><b>${esc(a.password)}</b></td></tr>`).join('')}</table>`;
+      await refreshDashboard(true);
+    } catch (e) { toast(e.message); }
+  };
+}
+
+function buildCardsHtml(accounts, opts) {
+  const perPage = Number(opts.perPage) === 10 ? 10 : 8;
+  const cols = 2, rows = perPage / 2;
+  const showUrl = opts.showUrl !== false, showCut = opts.showCut !== false;
+  const gameUrl = String(opts.gameUrl || '').trim();
+  const pages = [];
+  for (let i = 0; i < accounts.length; i += perPage) pages.push(accounts.slice(i, i + perPage));
+  if (!pages.length) pages.push([]);
+  const card = (a) => `
+    <div class="acard ${showCut ? 'cut' : ''}">
+      <div class="ahead">
+        <span class="alogo">☀️ 曜光群島</span>
+        <span class="acls">${esc(a.className || a.classId)} 班・<b>${esc(a.seat)} 號</b></span>
+      </div>
+      <div class="abody">
+        <div class="arow"><span class="albl">學生暱稱</span><b class="anick">${esc(a.nick)}</b></div>
+        <div class="arow"><span class="albl">帳號代碼</span><code class="aid">${esc(a.id || (a.classId + '_' + a.seat))}</code></div>
+        <div class="apwbox"><span>登入密碼</span><b>${esc(a.password || '****')}</b></div>
+        <div class="asteps">① 選班級 <b>${esc(a.classId)}</b>　② 選座號 <b>${esc(a.seat)}</b>　③ 輸入上方密碼開始冒險！</div>
+        ${showUrl && gameUrl ? `<div class="aurl">網址：${esc(gameUrl)}</div>` : ''}
+      </div>
+    </div>`;
+  return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>曜光群島・學生帳號卡</title>
+<style>
+@page{size:A4 portrait;margin:9mm}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#1d1a2b;background:#f5efe4}
+.toolbar{max-width:210mm;margin:0 auto 10px;display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #1d1a2b;border-radius:12px;padding:10px 14px}
+.toolbar button{padding:7px 14px;border:2px solid #1d1a2b;border-radius:9px;background:#ffcf3f;font-weight:800;cursor:pointer}
+.page{width:192mm;margin:0 auto 12px;background:#fff;padding:4mm;display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr);gap:4mm;page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+.acard{border:2px solid #1d1a2b;border-radius:10px;padding:3.2mm 4mm;display:flex;flex-direction:column;justify-content:space-between;background:#fffdf7;break-inside:avoid;page-break-inside:avoid;min-height:${perPage === 10 ? '48mm' : '61mm'}}
+.acard.cut{outline:1.2px dashed #9b8c74;outline-offset:1.6mm}
+.ahead{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e6d8bd;padding-bottom:1.8mm;margin-bottom:1.8mm}
+.alogo{font-weight:900;font-size:13pt;color:#995800}
+.acls{background:#ffefbd;border:1.5px solid #1d1a2b;border-radius:6px;padding:1px 7px;font-size:10pt}
+.abody{display:flex;flex-direction:column;gap:1.5mm;flex:1;justify-content:center}
+.arow{display:flex;align-items:baseline;justify-content:space-between;font-size:10pt}
+.albl{color:#6a5d52;font-weight:700;font-size:9pt}
+.anick{font-size:12.5pt}
+.aid{background:#f2ece0;padding:1px 6px;border-radius:5px;font-size:9.5pt}
+.apwbox{display:flex;align-items:center;justify-content:space-between;background:#fff5d1;border:2px dashed #c47b0e;border-radius:8px;padding:2mm 3.5mm;margin-top:1mm}
+.apwbox span{font-size:9pt;font-weight:800;color:#7a4b00}
+.apwbox b{font-size:16pt;letter-spacing:3px;font-family:Consolas,monospace;color:#1d1a2b}
+.asteps{font-size:8pt;color:#4a3f35;margin-top:1mm}
+.aurl{font-size:7.5pt;color:#6e6358;word-break:break-all}
+@media print{body{background:#fff;padding:0}.toolbar{display:none}.page{margin:0;padding:0;box-shadow:none}}
+</style></head><body>
+<div class="toolbar"><b>🎴 曜光群島・學生帳號卡（共 ${accounts.length} 張，${pages.length} 頁 A4）</b><span style="flex:1"></span><button onclick="window.print()">🖨 列印 / 另存為 PDF</button></div>
+${pages.map((pg) => `<div class="page">${pg.map(card).join('')}</div>`).join('')}
+</body></html>`;
+}
+
+function downloadTextFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+function renderCards(root) {
+  const cl = (state.dash.classes || []).find((x) => x.id === state.classId) || { id: state.classId, name: state.classId };
+  const studs = (state.dash.students || []).map((s) => Object.assign({}, s, { classId: state.classId, className: cl.name || state.classId }));
+  const cd = state.cards;
+  if (!cd.sel || cd.clsKey !== state.classId) {
+    cd.clsKey = state.classId;
+    cd.sel = new Set(studs.map((s) => s.id));
+  }
+  if (!cd.gameUrl) {
+    const base = location.href.split('?')[0].split('#')[0];
+    cd.gameUrl = base.replace(/教師後台管理系統\.html$/, '離線測試版.html').replace(/admin\.html$/, 'index.html');
+  }
+  const selected = studs.filter((s) => cd.sel.has(s.id));
+
+  root.innerHTML = `
+    <div class="card">
+      <div class="card-h">
+        <h3>🎴 輸出學生帳號卡（A4 裁切版／HTML／Excel CSV）</h3>
+        <span class="sp"></span>
+        <span class="badge blue">已選 ${selected.length} / ${studs.length} 位學生</span>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>每頁版面密度</label>
+          <select class="inp" id="acPer">
+            <option value="8" ${cd.perPage === 8 ? 'selected' : ''}>8 張 / A4 紙（2×4 大卡）</option>
+            <option value="10" ${cd.perPage === 10 ? 'selected' : ''}>10 張 / A4 紙（2×5 標準卡）</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column:span 2"><label>卡片上的遊戲登入網址（可改成學校縮網址或 GitHub Pages 網址）</label>
+          <input class="inp" id="acUrl" value="${esc(cd.gameUrl)}">
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="row muted"><input type="checkbox" id="acShowUrl" ${cd.showUrl ? 'checked' : ''}> 卡片顯示登入網址</label>
+        <label class="row muted"><input type="checkbox" id="acCut" ${cd.showCut ? 'checked' : ''}> 顯示虛線裁切線</label>
+        <button class="btn sm ghost" id="acAll">全選學生</button>
+        <button class="btn sm ghost" id="acNone">全部取消</button>
+        <span class="sp"></span>
+        <button class="btn sm" id="acPrint">🖨 列印 A4 帳號卡</button>
+        <button class="btn sm blue" id="acHtml">⬇ 下載帳號卡網頁 (.html)</button>
+        <button class="btn sm green" id="acCsv">📄 匯出 Excel 帳密表 (.csv)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>勾選學生</h3></div>
+      <div class="row" style="gap:6px">
+        ${studs.map((s) => `<label class="chk-card ${cd.sel.has(s.id) ? 'on' : ''}" style="padding:5px 10px">
+          <input type="checkbox" data-acchk="${esc(s.id)}" ${cd.sel.has(s.id) ? 'checked' : ''}>
+          <span><b>${esc(s.seat)}</b> ${esc(s.nick)}</span>
+        </label>`).join('') || '<span class="muted">此班級尚無學生帳號</span>'}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>帳號卡預覽（預覽前 ${Math.min(selected.length, 16)} 張）</h3></div>
+      <div class="grid2">
+        ${selected.slice(0, 16).map((s) => `<div style="border:2px solid #2b211c;outline:1.2px dashed #9b8c74;outline-offset:3px;border-radius:12px;padding:12px 14px;background:#fffdf7">
+          <div class="row" style="border-bottom:2px solid #e6d8bd;padding-bottom:6px;margin-bottom:6px">
+            <b style="color:#995800">☀️ 曜光群島</b><span class="sp"></span><span class="badge amber">${esc(s.className)} 班 ${esc(s.seat)} 號</span>
+          </div>
+          <div class="row"><span class="muted">暱稱：</span><b>${esc(s.nick)}</b><span class="sp"></span><code>${esc(s.id)}</code></div>
+          <div class="row" style="background:#fff5d1;border:2px dashed #c47b0e;border-radius:8px;padding:6px 10px;margin-top:8px">
+            <b style="color:#7a4b00">登入密碼</b><span class="sp"></span><b style="font-size:20px;letter-spacing:3px;font-family:Consolas,monospace">${esc(s.password || '****')}</b>
+          </div>
+          <div class="muted" style="font-size:12px;margin-top:6px">① 選班級 <b>${esc(s.classId)}</b>　② 選座號 <b>${esc(s.seat)}</b>　③ 輸入密碼</div>
+          ${cd.showUrl && cd.gameUrl ? `<div class="muted" style="font-size:11px;word-break:break-all">網址：${esc(cd.gameUrl)}</div>` : ''}
+        </div>`).join('') || '<p class="muted">請先勾選至少一位學生。</p>'}
+      </div>
+    </div>`;
+
+  $('#acPer').onchange = (e) => { cd.perPage = Number(e.target.value); };
+  $('#acUrl').oninput = (e) => { cd.gameUrl = e.target.value; };
+  $('#acShowUrl').onchange = (e) => { cd.showUrl = e.target.checked; renderCards(root); };
+  $('#acCut').onchange = (e) => { cd.showCut = e.target.checked; };
+  $('#acAll').onclick = () => { cd.sel = new Set(studs.map((s) => s.id)); renderCards(root); };
+  $('#acNone').onclick = () => { cd.sel = new Set(); renderCards(root); };
+  $$('[data-acchk]', root).forEach((chk) => {
+    chk.onchange = () => { if (chk.checked) cd.sel.add(chk.dataset.acchk); else cd.sel.delete(chk.dataset.acchk); renderCards(root); };
+  });
+  const opts = () => ({ perPage: cd.perPage, gameUrl: cd.gameUrl, showUrl: cd.showUrl, showCut: cd.showCut });
+  $('#acPrint').onclick = () => {
+    if (!selected.length) return toast('請至少勾選一位學生');
+    const html = buildCardsHtml(selected, opts());
+    const w = window.open('', '_blank', 'width=920,height=740');
+    if (!w) return toast('請允許彈出視窗或改用「下載帳號卡網頁」');
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(() => { try { w.focus(); w.print(); } catch (e) { /* */ } }, 250);
+  };
+  $('#acHtml').onclick = () => {
+    if (!selected.length) return toast('請至少勾選一位學生');
+    downloadTextFile(`曜光群島_${state.classId}_學生帳號卡.html`, buildCardsHtml(selected, opts()), 'text/html;charset=utf-8');
+    toast('已下載可列印帳號卡 HTML！');
+  };
+  $('#acCsv').onclick = () => {
+    if (!selected.length) return toast('請至少勾選一位學生');
+    const escC = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const head = ['班級', '座號', '帳號代碼', '學生暱稱', '登入密碼', '目前章節', '主角等級', '能量幣'];
+    const rows = [head.map(escC).join(',')].concat(selected.map((s) => [s.classId, s.seat, s.id, s.nick, s.password || '', s.ch, s.lv || '', s.gold || 0].map(escC).join(',')));
+    downloadTextFile(`曜光群島_${state.classId}_學生帳號.csv`, '\uFEFF' + rows.join('\r\n'), 'text/csv;charset=utf-8');
+    toast('已匯出 Excel CSV！');
+  };
+}
+
+function printRoster(studs) {
+  const w = window.open('', '_blank', 'width=720,height=640');
+  if (!w) return toast('請允許彈出視窗以列印帳密清單');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(state.classId)} 學生帳號清單</title>
+    <style>body{font-family:sans-serif;padding:24px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:8px;text-align:left}th{background:#f3ecd9}</style>
+    </head><body><h2>曜光群島 — ${esc(state.classId)} 班帳號密碼表</h2>
+    <table><tr><th>班級</th><th>帳號 ID</th><th>座號</th><th>暱稱</th><th>密碼</th></tr>
+    ${studs.map((s) => `<tr><td>${esc(state.classId)}</td><td>${esc(s.id)}</td><td>${esc(s.seat)}</td><td>${esc(s.nick)}</td><td><b>${esc(s.password || '(未顯示)')}</b></td></tr>`).join('')}
+    </table><script>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+
+// ================= VIEW 2: FULL ACCOUNT STAT & SAVE EDITOR =================
+async function loadEditor(studentId) {
+  try {
+    const res = await AdminAPI.getStudent(studentId);
+    state.edit = { student: res.student, save: res.save, subtab: 'world', dirty: false };
+    setView('editor');
+  } catch (e) {
+    toast('載入帳號資料失敗：' + e.message, 3500);
+  }
+}
+
+function renderEditor(root) {
+  const { student, save, subtab } = state.edit;
+  const subtabs = [
+    ['world', '🌍 基本資料與世界進度'],
+    ['party', '🧑‍🤝‍🧑 隊伍成員與裝備數值'],
+    ['items', '🎒 道具與持有裝備'],
+    ['spirits', '✨ 精靈與劇情旗標'],
+    ['raw', '🧾 原始存檔 JSON'],
+  ];
+
+  let tabHtml = '';
+  if (subtab === 'world') tabHtml = renderEditorWorld(student, save);
+  else if (subtab === 'party') tabHtml = renderEditorParty(save);
+  else if (subtab === 'items') tabHtml = renderEditorItems(save);
+  else if (subtab === 'spirits') tabHtml = renderEditorSpirits(save);
+  else if (subtab === 'raw') tabHtml = renderEditorRaw(save);
+
+  root.innerHTML = `
+    <div class="row">
+      <button class="btn sm ghost" id="edBack">← 返回帳號列表</button>
+      <b style="font-size:18px">${esc(student.nick)}</b>
+      <code>${esc(student.id)}</code>
+      <span class="sp"></span>
+      <button class="btn sm red" id="edResetSave">🧹 清除為全新帳號</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h3>⚡ 一鍵快速預設</h3>
+        <span class="muted">快速調整整個帳號的進度或資源</span>
+      </div>
+      <div class="row">
+        <label class="row muted" style="font-weight:700">套用章節進度
+          <select class="inp" id="preCh">${CH_NAMES.map((n, i) => `<option value="${i}" ${Number(save.ch) === i ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+        </label>
+        <button class="btn sm blue" id="btnApplyCh">套用章節預設</button>
+        <button class="btn sm green" id="btnHealAll">❤️ 全員滿血魔</button>
+        <button class="btn sm" id="btnLvPlus">⬆ 全隊 +3 級</button>
+        <button class="btn sm" id="btnGold500">💰 能量幣 +500</button>
+        <button class="btn sm" id="btnGold5000">💰 能量幣 +5000</button>
+        <button class="btn sm violet" id="btnAllItems">🎒 全消耗/素材 ×5</button>
+        <button class="btn sm violet" id="btnAllSp">✨ 解鎖全 36 精靈</button>
+        <button class="btn sm ghost" id="btnClearGhost">👻 清除迷思殘影</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="subtabs">
+        ${subtabs.map(([k, l]) => `<button class="subtab ${subtab === k ? 'on' : ''}" data-edtab="${k}">${l}</button>`).join('')}
+      </div>
+      <div id="edSubBody">${tabHtml}</div>
+    </div>
+
+    <div class="sticky-save">
+      <b>控制目標：${esc(student.nick)}（${esc(student.id)}）</b>
+      <span class="muted">目前章節：${esc(CH_NAMES[save.ch] || save.ch)}・主角 Lv${(save.members.me && save.members.me.lv) || 1}・能量幣 ${save.gold}</span>
+      <span class="sp"></span>
+      ${AdminAPI.isCloudAuthed() ? '<label class="row muted"><input type="checkbox" id="chkKick" checked> 儲存後強制學生裝置重新載入新數值</label>' : ''}
+      ${!AdminAPI.isCloudAuthed() ? `<button class="btn green" id="edSavePlayT">🚀 儲存並用教師測試版開啟</button><button class="btn blue" id="edSavePlayO">▶ 儲存並用離線版開啟</button>` : ''}
+      <button class="btn" id="edSave">💾 儲存所有數值</button>
+    </div>`;
+
+  $('#edBack').onclick = () => setView('accounts');
+  $('#edResetSave').onclick = async () => {
+    if (!confirm('確定要將此帳號重置為「完全未開始」的新遊戲狀態？')) return;
+    state.edit.save = freshSave(state.edit.student.nick);
+    renderEditor(root);
+    toast('已重置編輯中的數值（記得點「💾 儲存所有數值」）');
+  };
+  $$('[data-edtab]', root).forEach((b) => { b.onclick = () => { state.edit.subtab = b.dataset.edtab; renderEditor(root); }; });
+
+  // Quick presets
+  $('#btnApplyCh').onclick = () => {
+    const ch = Number($('#preCh').value);
+    state.edit.save = applyChapterPreset(state.edit.save, ch);
+    toast(`已套用「${CH_NAMES[ch]}」預設進度與隊伍`);
+    renderEditor(root);
+  };
+  $('#btnHealAll').onclick = () => {
+    save.party.forEach((id) => {
+      if (!save.members[id]) return;
+      const st = calcMemberStats(id, save);
+      save.members[id].hp = st.hp;
+      save.members[id].mp = st.mp;
+    });
+    save.batt = 100;
+    toast('已補滿全隊 HP／MP 與電池');
+    renderEditor(root);
+  };
+  $('#btnLvPlus').onclick = () => {
+    save.party.forEach((id) => {
+      if (!save.members[id]) save.members[id] = { lv: 1, exp: 0, hp: 1, mp: 1 };
+      save.members[id].lv = Math.min(99, Number(save.members[id].lv || 1) + 3);
+      const st = calcMemberStats(id, save);
+      save.members[id].hp = st.hp;
+      save.members[id].mp = st.mp;
+    });
+    toast('全隊等級 +3');
+    renderEditor(root);
+  };
+  $('#btnGold500').onclick = () => { save.gold = Number(save.gold || 0) + 500; renderEditor(root); toast('能量幣 +500'); };
+  $('#btnGold5000').onclick = () => { save.gold = Number(save.gold || 0) + 5000; renderEditor(root); toast('能量幣 +5000'); };
+  $('#btnAllItems').onclick = () => {
+    Object.keys(ITEMS).forEach((k) => {
+      if (['use', 'battle', 'batt', 'mat'].includes(ITEMS[k].kind)) save.items[k] = (save.items[k] || 0) + 5;
+      else if (!save.owned.includes(k)) save.owned.push(k);
+    });
+    toast('已補齊全道具 ×5 與全部裝備');
+    renderEditor(root);
+  };
+  $('#btnAllSp').onclick = () => {
+    Object.keys(SPIRITS).forEach((k) => { if (!save.spirits.includes(k)) save.spirits.push(k); });
+    toast('已解鎖全部 36 隻精靈');
+    renderEditor(root);
+  };
+  $('#btnClearGhost').onclick = () => {
+    Object.values(save.mistakes || {}).forEach((m) => { if (m) m.stage = 2; });
+    toast('已將全部錯題標記為已複習完成');
+    renderEditor(root);
+  };
+
+  bindSubtabEvents(student, save, root);
+
+  const doSave = async () => {
+    if (state.edit.subtab === 'raw') {
+      try {
+        state.edit.save = normalizeSave(JSON.parse($('#rawJson').value), state.edit.student.nick);
+      } catch (e) { toast('JSON 格式有誤：' + e.message, 4000); return false; }
+    }
+    try {
+      await AdminAPI.updateStudent({
+        studentId: student.id,
+        nick: student.nick,
+        password: student.password,
+        save: state.edit.save,
+        kickSession: $('#chkKick') ? $('#chkKick').checked : false,
+      });
+      toast('✅ 已儲存「' + student.nick + '」的所有數值！');
+      await refreshDashboard(true);
+      return true;
+    } catch (e) {
+      toast('儲存失敗：' + e.message, 4000);
+      return false;
+    }
+  };
+  $('#edSave').onclick = doSave;
+  const pT = $('#edSavePlayT'); if (pT) pT.onclick = async () => { if (await doSave()) launchGameWithAccount(student.id, '教師測試版.html'); };
+  const pO = $('#edSavePlayO'); if (pO) pO.onclick = async () => { if (await doSave()) launchGameWithAccount(student.id, '離線測試版.html'); };
+}
+
+function renderEditorWorld(student, save) {
+  return `
+    <div class="grid2">
+      <div class="field"><label>學生暱稱（顯示於遊戲主角名與後台）</label><input class="inp" id="wNick" value="${esc(student.nick)}"></div>
+      <div class="field"><label>登入密碼</label><input class="inp" id="wPw" value="${esc(student.password || '')}"></div>
+      <div class="field"><label>目前章節</label>
+        <select class="inp" id="wCh">${CH_NAMES.map((n, i) => `<option value="${i}" ${Number(save.ch) === i ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>所在地圖（切換時會同步帶入預設座標）</label>
+        <select class="inp" id="wMap">${MAPS_LIST.map((m) => `<option value="${esc(m.id)}" ${save.map === m.id ? 'selected' : ''}>[${esc(CH_NAMES[m.ch].split('　')[0])}] ${esc(m.name)} (${esc(m.id)})</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>地圖座標 X / Y</label>
+        <div class="row">
+          <input class="inp" id="wX" type="number" min="0" max="40" style="width:90px" value="${Number(save.x || 0)}">
+          <input class="inp" id="wY" type="number" min="0" max="40" style="width:90px" value="${Number(save.y || 0)}">
+        </div>
+      </div>
+      <div class="field"><label>能量幣 (Gold)</label><input class="inp" id="wGold" type="number" min="0" value="${Number(save.gold || 0)}"></div>
+      <div class="field"><label>日核殘餘能量點 (0~7，點擊切換)</label>
+        <div class="core-dots" id="wCoreDots">${Array.from({ length: 7 }, (_, i) => `<button type="button" class="core-dot ${i < Number(save.core || 0) ? 'on' : ''}" data-core="${i + 1}">${i + 1}</button>`).join('')}
+        <button type="button" class="btn sm ghost" data-core="0">歸零</button></div>
+      </div>
+      <div class="field"><label>已收集日核碎片 (Shards)</label><input class="inp" id="wShards" type="number" min="0" max="7" value="${Number(save.shards || 0)}"></div>
+      <div class="field"><label>島嶼溫度計 Temp (<b id="wTempVal">${Number(save.temp == null ? 50 : save.temp)}</b>°)</label>
+        <input id="wTemp" type="range" min="0" max="100" value="${Number(save.temp == null ? 50 : save.temp)}">
+      </div>
+      <div class="field"><label>手電筒電池電量 (<b id="wBattVal">${Number(save.batt || 0)}</b>%)</label>
+        <input id="wBatt" type="range" min="0" max="100" value="${Number(save.batt || 0)}">
+      </div>
+      <div class="field"><label>主角性別與外貌</label>
+        <div class="row">
+          <select class="inp" id="wGender"><option value="b" ${save.look.gender === 'b' ? 'selected' : ''}>男生</option><option value="g" ${save.look.gender === 'g' ? 'selected' : ''}>女生</option></select>
+          <select class="inp" id="wHair">${['深棕', '黑藍', '橘紅', '金黃', '紫調', '水藍'].map((n, i) => `<option value="${i}" ${Number(save.look.hair) === i ? 'selected' : ''}>髮色：${n}</option>`).join('')}</select>
+          <select class="inp" id="wSkin">${['白皙', '暖膚', '小麥', '深膚'].map((n, i) => `<option value="${i}" ${Number(save.look.skin) === i ? 'selected' : ''}>膚色：${n}</option>`).join('')}</select>
+        </div>
+      </div>
+    </div>`;
+}
+
+function gearSelect(id, slot, val) {
+  const kindMap = { weapon: 'weapon', suit: 'suit', head: 'head', acc: 'acc', batt: 'batt' };
+  const opts = Object.entries(ITEMS).filter(([, it]) => it.kind === kindMap[slot]);
+  return `<select class="inp" data-gear="${id}:${slot}" style="width:100%">
+    <option value="">（無裝備）</option>
+    ${opts.map(([k, it]) => `<option value="${esc(k)}" ${val === k ? 'selected' : ''}>${esc(it.name)}${it.atk ? ` (+攻${it.atk})` : ''}${it.def ? ` (+防${it.def})` : ''}${it.spd ? ` (+速${it.spd})` : ''}</option>`).join('')}
+  </select>`;
+}
+
+function renderEditorParty(save) {
+  return `<p class="muted">勾選「加入隊伍」即可直接調整該夥伴的等級、經驗值、當前 HP/MP 與全身裝備。</p>
+    <div class="grid2">
+      ${Object.keys(MEMBERS).map((id) => {
+        const inP = save.party.includes(id);
+        const m = save.members[id] || { lv: 1, exp: 0, hp: 1, mp: 1 };
+        const st = calcMemberStats(id, save);
+        const eq = id === 'me' ? (save.equip || {}) : ((save.gear && save.gear[id]) || {});
+        return `<div class="mem-card ${inP ? 'on' : ''}">
+          <div class="row">
+            <label class="row" style="font-weight:800;font-size:16px">
+              <input type="checkbox" data-inparty="${id}" ${inP ? 'checked' : ''} ${id === 'me' ? 'disabled' : ''}>
+              ${esc(id === 'me' ? (save.name || '主角') : MEMBERS[id].name)} <span class="badge">${id}</span>
+            </label>
+            <span class="sp"></span>
+            <button class="btn sm ghost" data-fullhp="${id}">補滿 HP/MP</button>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box"><small>MaxHP</small><b>${st.hp}</b></div>
+            <div class="stat-box"><small>MaxMP</small><b>${st.mp}</b></div>
+            <div class="stat-box"><small>攻擊</small><b>${st.atk}</b></div>
+            <div class="stat-box"><small>防禦</small><b>${st.def}</b></div>
+            <div class="stat-box"><small>速度</small><b>${st.spd}</b></div>
+          </div>
+          <div class="grid2" style="gap:8px">
+            <div class="field"><label>等級 (Lv)</label><input class="inp" type="number" min="1" max="99" data-mst="${id}:lv" value="${Number(m.lv || 1)}"></div>
+            <div class="field"><label>經驗值 (EXP)</label><input class="inp" type="number" min="0" data-mst="${id}:exp" value="${Number(m.exp || 0)}"></div>
+            <div class="field"><label>目前 HP</label><input class="inp" type="number" min="0" data-mst="${id}:hp" value="${Number(m.hp != null ? m.hp : st.hp)}"></div>
+            <div class="field"><label>目前 MP</label><input class="inp" type="number" min="0" data-mst="${id}:mp" value="${Number(m.mp != null ? m.mp : st.mp)}"></div>
+          </div>
+          <div class="grid2" style="gap:8px">
+            <div class="field"><label>武器 / 照明</label>${gearSelect(id, 'weapon', eq.weapon)}</div>
+            <div class="field"><label>服裝</label>${gearSelect(id, 'suit', eq.suit)}</div>
+            <div class="field"><label>頭部</label>${gearSelect(id, 'head', eq.head)}</div>
+            <div class="field"><label>飾品</label>${gearSelect(id, 'acc', eq.acc)}</div>
+            ${id === 'me' ? `<div class="field"><label>手電筒電池槽</label>${gearSelect(id, 'batt', eq.batt)}</div>` : ''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderEditorItems(save) {
+  const stackKinds = [['use', '❤️ 回復道具'], ['battle', '⚡ 戰鬥道具'], ['batt', '🔋 電池'], ['mat', '🔩 素材']];
+  const eqKinds = [['weapon', '🔦 武器／照明工具'], ['suit', '🧥 服裝'], ['head', '⛑ 頭部裝備'], ['acc', '💍 飾品']];
+  return `
+    <h3>📦 可堆疊道具數量</h3>
+    ${stackKinds.map(([k, title]) => `
+      <h4 style="margin:12px 0 6px">${title}</h4>
+      <div class="grid3">
+        ${Object.entries(ITEMS).filter(([, it]) => it.kind === k).map(([id, it]) => `
+          <div class="item-chip">
+            <div><b>${esc(it.name)}</b><br><small class="muted">${esc(it.desc || id)}</small></div>
+            <div class="qty">
+              <button class="btn sm ghost" data-iqty="${id}:-1">-</button>
+              <input type="number" min="0" max="99" data-inum="${id}" value="${Number(save.items[id] || 0)}">
+              <button class="btn sm ghost" data-iqty="${id}:1">+</button>
+            </div>
+          </div>`).join('')}
+      </div>`).join('')}
+    <h3 style="margin-top:20px">🛡 持有裝備清單 (Owned)</h3>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn sm blue" id="ownAll">全選所有裝備</button>
+      <button class="btn sm ghost" id="ownBase">只留基本制服與木棒</button>
+    </div>
+    ${eqKinds.map(([k, title]) => `
+      <h4 style="margin:10px 0 6px">${title}</h4>
+      <div class="grid3">
+        ${Object.entries(ITEMS).filter(([, it]) => it.kind === k).map(([id, it]) => {
+          const on = save.owned.includes(id);
+          return `<label class="chk-card ${on ? 'on' : ''}">
+            <input type="checkbox" data-own="${id}" ${on ? 'checked' : ''}>
+            <span><b>${esc(it.name)}</b> <small class="muted">(${esc(id)})</small></span>
+          </label>`;
+        }).join('')}
+      </div>`).join('')}`;
+}
+
+function renderEditorSpirits(save) {
+  return `
+    <h3>✨ 已收服精靈（${save.spirits.length}/36）與出戰裝備（${save.spiritEq.length}/3）</h3>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn sm violet" id="spCheckAll">全選擁有</button>
+      <button class="btn sm ghost" id="spClearAll">全部清空</button>
+    </div>
+    <div class="grid3">
+      ${Object.entries(SPIRITS).map(([k, label]) => {
+        const has = save.spirits.includes(k), eq = save.spiritEq.includes(k);
+        return `<div class="chk-card ${has ? 'on' : ''}" style="flex-direction:column;gap:4px">
+          <label class="row"><input type="checkbox" data-has-sp="${k}" ${has ? 'checked' : ''}><b>${esc(label)}</b></label>
+          <label class="row muted" style="font-size:12px;margin-left:20px"><input type="checkbox" data-eq-sp="${k}" ${eq ? 'checked' : ''} ${has ? '' : 'disabled'}> 出戰攜帶</label>
+        </div>`;
+      }).join('')}
+    </div>
+    <h3 style="margin-top:20px">🚩 主線劇情旗標 (Flags)</h3>
+    <div class="grid3">
+      ${FLAG_DEFS.map(([fk, label]) => {
+        const on = !!save.flags[fk];
+        return `<label class="chk-card ${on ? 'on' : ''}">
+          <input type="checkbox" data-flag="${fk}" ${on ? 'checked' : ''}>
+          <span><b>${esc(label)}</b><br><small class="muted">${esc(fk)}</small></span>
+        </label>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderEditorRaw(save) {
+  return `
+    <p class="muted">可直接檢視、修改或貼上完整的 <code>Save_JSON</code>（儲存時會自動檢查格式並同步摘要欄位）。</p>
+    <textarea class="inp" id="rawJson" style="min-height:360px;font-family:Consolas,monospace;font-size:13px">${esc(JSON.stringify(save, null, 2))}</textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn sm blue" id="rawApply">✔ 驗證並套用到編輯畫面</button>
+      <button class="btn sm ghost" id="rawDownload">⬇ 下載此存檔 JSON</button>
+    </div>`;
+}
+
+function bindSubtabEvents(student, save, root) {
+  const { subtab } = state.edit;
+  if (subtab === 'world') {
+    $('#wNick').oninput = (e) => { student.nick = e.target.value; save.name = e.target.value; };
+    $('#wPw').oninput = (e) => { student.password = e.target.value; };
+    $('#wCh').onchange = (e) => { save.ch = Number(e.target.value); };
+    $('#wMap').onchange = (e) => {
+      save.map = e.target.value;
+      const m = MAPS_LIST.find((x) => x.id === save.map);
+      if (m) { save.x = m.x; save.y = m.y; $('#wX').value = m.x; $('#wY').value = m.y; }
+    };
+    $('#wX').oninput = (e) => { save.x = Number(e.target.value || 0); };
+    $('#wY').oninput = (e) => { save.y = Number(e.target.value || 0); };
+    $('#wGold').oninput = (e) => { save.gold = Math.max(0, Number(e.target.value || 0)); };
+    $('#wShards').oninput = (e) => { save.shards = Math.max(0, Number(e.target.value || 0)); };
+    $('#wTemp').oninput = (e) => { save.temp = Number(e.target.value); $('#wTempVal').textContent = save.temp; };
+    $('#wBatt').oninput = (e) => { save.batt = Number(e.target.value); $('#wBattVal').textContent = save.batt; };
+    $('#wGender').onchange = (e) => { save.look.gender = e.target.value; };
+    $('#wHair').onchange = (e) => { save.look.hair = Number(e.target.value); };
+    $('#wSkin').onchange = (e) => { save.look.skin = Number(e.target.value); };
+    $$('[data-core]', root).forEach((b) => {
+      b.onclick = () => { save.core = Number(b.dataset.core); renderEditor(root); };
+    });
+  } else if (subtab === 'party') {
+    $$('[data-inparty]', root).forEach((chk) => {
+      chk.onchange = () => {
+        const id = chk.dataset.inparty;
+        if (chk.checked) {
+          if (!save.party.includes(id)) save.party.push(id);
+          if (!save.members[id]) {
+            save.members[id] = { lv: Number((save.members.me && save.members.me.lv) || 1), exp: 0, hp: 1, mp: 1 };
+            const st = calcMemberStats(id, save);
+            save.members[id].hp = st.hp; save.members[id].mp = st.mp;
+          }
+        } else {
+          save.party = save.party.filter((x) => x !== id);
+        }
+        renderEditor(root);
+      };
+    });
+    $$('[data-fullhp]', root).forEach((b) => {
+      b.onclick = () => {
+        const id = b.dataset.fullhp;
+        if (!save.members[id]) save.members[id] = { lv: 1, exp: 0, hp: 1, mp: 1 };
+        const st = calcMemberStats(id, save);
+        save.members[id].hp = st.hp; save.members[id].mp = st.mp;
+        renderEditor(root);
+      };
+    });
+    $$('[data-mst]', root).forEach((inp) => {
+      inp.onchange = () => {
+        const [id, k] = inp.dataset.mst.split(':');
+        if (!save.members[id]) save.members[id] = { lv: 1, exp: 0, hp: 1, mp: 1 };
+        save.members[id][k] = Math.max(k === 'lv' ? 1 : 0, Number(inp.value || 0));
+        if (k === 'lv') {
+          const st = calcMemberStats(id, save);
+          save.members[id].hp = st.hp; save.members[id].mp = st.mp;
+        }
+        renderEditor(root);
+      };
+    });
+    $$('[data-gear]', root).forEach((sel) => {
+      sel.onchange = () => {
+        const [id, slot] = sel.dataset.gear.split(':');
+        const v = sel.value || null;
+        if (v && !save.owned.includes(v)) save.owned.push(v);
+        if (id === 'me') save.equip[slot] = v;
+        else {
+          save.gear[id] = save.gear[id] || { weapon: null, suit: null, head: null, acc: null };
+          save.gear[id][slot] = v;
+        }
+        renderEditor(root);
+      };
+    });
+  } else if (subtab === 'items') {
+    $$('[data-iqty]', root).forEach((b) => {
+      b.onclick = () => {
+        const [id, d] = b.dataset.iqty.split(':');
+        save.items[id] = Math.max(0, Number(save.items[id] || 0) + Number(d));
+        renderEditor(root);
+      };
+    });
+    $$('[data-inum]', root).forEach((inp) => {
+      inp.onchange = () => { save.items[inp.dataset.inum] = Math.max(0, Number(inp.value || 0)); };
+    });
+    $$('[data-own]', root).forEach((chk) => {
+      chk.onchange = () => {
+        const id = chk.dataset.own;
+        if (chk.checked) { if (!save.owned.includes(id)) save.owned.push(id); }
+        else save.owned = save.owned.filter((x) => x !== id);
+        renderEditor(root);
+      };
+    });
+    $('#ownAll').onclick = () => {
+      Object.keys(ITEMS).forEach((k) => {
+        if (['weapon', 'suit', 'head', 'acc'].includes(ITEMS[k].kind) && !save.owned.includes(k)) save.owned.push(k);
+      });
+      renderEditor(root);
+    };
+    $('#ownBase').onclick = () => { save.owned = ['stick', 'uniform']; renderEditor(root); };
+  } else if (subtab === 'spirits') {
+    $('#spCheckAll').onclick = () => { save.spirits = Object.keys(SPIRITS); renderEditor(root); };
+    $('#spClearAll').onclick = () => { save.spirits = []; save.spiritEq = []; renderEditor(root); };
+    $$('[data-has-sp]', root).forEach((chk) => {
+      chk.onchange = () => {
+        const k = chk.dataset.hasSp;
+        if (chk.checked) { if (!save.spirits.includes(k)) save.spirits.push(k); }
+        else { save.spirits = save.spirits.filter((x) => x !== k); save.spiritEq = save.spiritEq.filter((x) => x !== k); }
+        renderEditor(root);
+      };
+    });
+    $$('[data-eq-sp]', root).forEach((chk) => {
+      chk.onchange = () => {
+        const k = chk.dataset.eqSp;
+        if (chk.checked) {
+          if (save.spiritEq.length >= 3) { chk.checked = false; return toast('出戰精靈最多攜帶 3 隻'); }
+          if (!save.spiritEq.includes(k)) save.spiritEq.push(k);
+        } else save.spiritEq = save.spiritEq.filter((x) => x !== k);
+        renderEditor(root);
+      };
+    });
+    $$('[data-flag]', root).forEach((chk) => {
+      chk.onchange = () => {
+        const fk = chk.dataset.flag;
+        if (chk.checked) save.flags[fk] = (fk === 'yingLit') ? true : 1;
+        else if (fk === 'yingLit') save.flags.yingLit = false;
+        else delete save.flags[fk];
+        chk.closest('.chk-card').classList.toggle('on', chk.checked);
+      };
+    });
+  } else if (subtab === 'raw') {
+    $('#rawApply').onclick = () => {
+      try {
+        state.edit.save = normalizeSave(JSON.parse($('#rawJson').value), student.nick);
+        toast('JSON 格式正確，已套用！');
+        renderEditor(root);
+      } catch (e) { toast('JSON 解析錯誤：' + e.message, 4000); }
+    };
+    $('#rawDownload').onclick = () => {
+      const blob = new Blob([$('#rawJson').value], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${student.id}_save.json`;
+      a.click();
+    };
+  }
+}
+
+// ================= VIEW 3: CLASS & PROGRESS SETTINGS =================
+function renderClasses(root) {
+  const cl = (state.dash.classes || []).find((x) => x.id === state.classId) || { id: state.classId || '401', name: '', status: 'OPEN', maxCh: 6, broadcast: '' };
+  root.innerHTML = `
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><h3>🏫 新增／編輯班級設定</h3></div>
+        <div class="field"><label>班級代碼</label><input class="inp" id="clId" value="${esc(cl.id || '')}" placeholder="例如：401"></div>
+        <div class="field" style="margin-top:8px"><label>班級名稱</label><input class="inp" id="clName" value="${esc(cl.name || '')}" placeholder="例如：四年一班"></div>
+        <div class="field" style="margin-top:8px"><label>登入開放狀態</label>
+          <select class="inp" id="clStatus">
+            <option value="OPEN" ${cl.status !== 'CLOSED' ? 'selected' : ''}>OPEN（開放學生登入）</option>
+            <option value="CLOSED" ${cl.status === 'CLOSED' ? 'selected' : ''}>CLOSED（暫停開放）</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:8px"><label>全班最高開放章節</label>
+          <select class="inp" id="clMaxCh">${CH_NAMES.map((n, i) => `<option value="${i}" ${Number(cl.maxCh == null ? 6 : cl.maxCh) === i ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+        </div>
+        <div class="field" style="margin-top:8px"><label>全班廣播訊息（學生登入時顯示）</label><input class="inp" id="clBroad" value="${esc(cl.broadcast || '')}" placeholder="例如：今天先把第一章做完！"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="clSave">💾 儲存班級設定</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>🔐 教師管理者密碼</h3></div>
+        <p class="muted">雲端模式會更新雲端 Admin 密碼；本機模式會同步更新遊戲登入頁「老師登入」與本後台密碼（預設 8888）。</p>
+        <div class="field"><label>新管理者密碼（至少 4 碼）</label><input class="inp" id="admPw" type="password" placeholder="輸入新密碼"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn blue" id="admPwSave">更新管理者密碼</button>
+        </div>
+      </div>
+    </div>`;
+
+  $('#clSave').onclick = async () => {
+    const cid = $('#clId').value.trim();
+    if (!cid) return toast('請輸入班級代碼');
+    try {
+      await AdminAPI.saveClass({
+        id: cid,
+        name: $('#clName').value.trim() || cid,
+        status: $('#clStatus').value,
+        maxCh: Number($('#clMaxCh').value),
+        broadcast: $('#clBroad').value,
+      });
+      state.classId = cid;
+      toast('班級設定已儲存');
+      await refreshDashboard();
+    } catch (e) { toast(e.message); }
+  };
+  const ap = $('#admPwSave');
+  if (ap) ap.onclick = async () => {
+    try { await AdminAPI.setTeacherPassword($('#admPw').value); toast('管理者密碼已更新'); $('#admPw').value = ''; }
+    catch (e) { toast(e.message); }
+  };
+}
+
+// ================= VIEW 4: LEARNING STATS & BACKUP =================
+function renderStats(root) {
+  const wrong = state.dash.wrongTop || [];
+  const concepts = state.dash.concepts || {};
+  const cKeys = Object.keys(concepts);
+  root.innerHTML = `
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><h3>📈 各自然觀念答對率</h3></div>
+        <div class="tbl-wrap">
+          <table class="t">
+            <tr><th>觀念</th><th>答對 / 總數</th><th>正確率</th></tr>
+            ${cKeys.map((k) => {
+              const ok = concepts[k][0] || 0, ng = concepts[k][1] || 0, tot = ok + ng;
+              const pct = tot ? Math.round((100 * ok) / tot) : 0;
+              return `<tr><td>${esc(CONCEPT_NAMES[k] || k)}</td><td>${ok} / ${tot}</td><td><div class="bar-bg"><i style="width:${pct}%"></i></div><small>${pct}%</small></td></tr>`;
+            }).join('') || '<tr><td colspan="3" class="muted">目前尚無答題紀錄</td></tr>'}
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>⚠ 最常答錯的題目 Top 15</h3></div>
+        <div class="tbl-wrap">
+          <table class="t">
+            <tr><th>題號</th><th>觀念</th><th>錯誤次數</th></tr>
+            ${wrong.map((w) => `<tr><td><code>${esc(w.qid)}</code></td><td>${esc(CONCEPT_NAMES[w.c] || w.c || '-')}</td><td><span class="badge amber">${w.n} 次</span></td></tr>`).join('') || '<tr><td colspan="3" class="muted">目前尚無錯題紀錄</td></tr>'}
+          </table>
+        </div>
+      </div>
+    </div>
+    ${!AdminAPI.isCloudAuthed() ? `
+    <div class="card">
+      <div class="card-h"><h3>💾 本機後台資料庫備份／還原</h3></div>
+      <p class="muted">將本機管理模式中的所有班級、帳號密碼與角色數值匯出為 JSON 檔案，或從備份檔還原。</p>
+      <div class="row">
+        <button class="btn blue sm" id="bkExport">⬇ 匯出全部後台資料 JSON</button>
+        <label class="btn ghost sm">⬆ 匯入還原 JSON <input type="file" id="bkImport" accept=".json,application/json" style="display:none"></label>
+      </div>
+    </div>` : ''}`;
+
+  const ex = $('#bkExport');
+  if (ex) ex.onclick = () => {
+    const db = AdminAPI.readLocalDB();
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '曜光群島_教師後台備份.json'; a.click();
+  };
+  const im = $('#bkImport');
+  if (im) im.onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const db = JSON.parse(rd.result);
+        if (!db.classes || !db.students) throw new Error('檔案格式不符');
+        AdminAPI.writeLocalDB(db);
+        toast('已還原全部後台資料庫！');
+        refreshDashboard();
+      } catch (err) { toast('匯入失敗：' + err.message); }
+    };
+    rd.readAsText(f);
+  };
+}
+
+// ================= CLOUD CONFIG / LOGIN MODAL =================
+function openConfigModal() {
+  openModal(`
+    <h3>⚙ 雲端／連線設定</h3>
+    <p class="muted">沒有設定 Google Apps Script 網址時，系統會自動使用「本機管理模式」。若要管理線上學生 Google 試算表，請填入部署網址並登入。</p>
+    <div class="field"><label>Google Apps Script 部署網址 (/exec)</label>
+      <input class="inp" id="cfgApi" value="${esc(AdminAPI.apiUrl)}" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div class="grid2">
+      <div class="field"><label>教師帳號</label><input class="inp" id="cfgUser" value="admin"></div>
+      <div class="field"><label>教師密碼（預設 8888）</label><input class="inp" id="cfgPass" type="password" value=""></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn sm ghost" id="cfgUseLocal">切回本機模式</button>
+      <span class="sp"></span>
+      <button class="btn ghost" id="cfgCancel">取消</button>
+      <button class="btn blue" id="cfgLogin">☁️ 登入並連線雲端</button>
+    </div>`);
+  $('#cfgCancel').onclick = closeModal;
+  $('#cfgUseLocal').onclick = () => {
+    AdminAPI.disconnectCloud();
+    AdminAPI.setApiUrl('');
+    closeModal();
+    state.classId = '';
+    refreshDashboard();
+    toast('已切換為本機管理模式');
+  };
+  $('#cfgLogin').onclick = async () => {
+    const u = $('#cfgApi').value.trim();
+    if (!u) return toast('請填入 /exec 部署網址');
+    try {
+      await AdminAPI.cloudLogin(u, $('#cfgUser').value.trim(), $('#cfgPass').value);
+      closeModal();
+      state.classId = '';
+      await refreshDashboard();
+      toast('☁️ 已成功連線雲端教師後台！');
+    } catch (e) { toast('連線失敗：' + e.message, 4000); }
+  };
+}
+
+// ================= BOOTSTRAP =================
+$$('.navbtn').forEach((b) => { b.onclick = () => setView(b.dataset.view); });
+$('#classSel').onchange = (e) => { state.classId = e.target.value; state.edit = null; refreshDashboard(); };
+$('#btnRefresh').onclick = () => refreshDashboard();
+$('#btnNewAcc').onclick = openCreateModal;
+$('#btnConfig').onclick = openConfigModal;
+$('#btnCloudLogout').onclick = () => { AdminAPI.disconnectCloud(); refreshDashboard(); toast('已登出雲端模式'); };
+
+(async () => {
+  updateModeBadge();
+  await refreshDashboard();
+  if (AdminAPI.isCloudConfigured() && !AdminAPI.isCloudAuthed()) {
+    toast('已偵測到雲端設定；可按左側「⚙ 雲端／連線設定」登入雲端試算表，或直接使用本機模式。', 4200);
+  }
+})();
+</script>
+</body>
+</html>
